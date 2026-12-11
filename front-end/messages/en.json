@@ -30,5 +30,177 @@
         "description": "Your spot for fast food, juices & desserts.",
         "orderNow": "Order now",
         "offers": "See offers"
+    },
+    "Categories": {
+        "eyebrow": "THE MOODS MENU",
+        "titleStart": "Find Your",
+        "titleHighlight": "Craving",
+        "description": "Explore our menu and find something made for your mood.",
+        "headerNote": "FRESH · TASTY · MADE FOR YOU",
+        "cardLabel": "EXPLORE CATEGORY"
+    },
+    "PopularProducts": {
+        "eyebrow": "CUSTOMER FAVORITES",
+        "titleStart": "Most",
+        "titleHighlight": "Wanted",
+        "subtitle": "The dishes everyone keeps coming back for.",
+        "menuLink": "Explore full menu",
+        "topPick": "TOP PICK",
+        "priceLabel": "PRICE",
+        "currency": "EGP"
+    },
+    "Offers": {
+        "eyebrow": "SPECIAL SELECTION",
+        "titleStart": "Deals worth",
+        "titleHighlight": "sharing",
+        "description": "Your favorite combinations, now at better prices.",
+        "discount": "OFF",
+        "imageLabel": "SPECIAL DEAL",
+        "cardEyebrow": "MOODS OFFER",
+        "itemsTitle": "IN THIS COMBO",
+        "moreItems": "+ {count} more items",
+        "saving": "Save {amount}"
+    },
+    "AboutPreview": {
+        "eyebrow": "THE MOODS STORY",
+        "titleStart": "More than food,",
+        "titleHighlight": "it's a mood.",
+        "description": "At MOODS, we believe every great moment deserves great food. Discover our story and what makes every visit a little different.",
+        "button": "Discover Our Story",
+        "imageTag": "MOODS EXPERIENCE"
+    },
+    "Reviews": {
+        "eyebrow": "CUSTOMER LOVE",
+        "titleStart": "Stories",
+        "titleHighlight": "Worth Sharing",
+        "description": "Real experiences from people who made MOODS part of their day.",
+        "previous": "Previous review",
+        "next": "Next review",
+        "noComment": "This customer rated their experience without leaving a comment.",
+        "productReview": "Product review",
+        "restaurantReview": "MOODS experience",
+        "goToReview": "Go to review number {number}"
+    },
+    "VisitMOODS": {
+        "eyebrow": "WE'RE WAITING FOR YOU",
+        "titleStart": "Come Find Your",
+        "titleHighlight": "MOODS",
+        "description": "Your favorite spot for great food and moments worth sharing. We'd love to see you!",
+        "cardLabel": "GET IN TOUCH",
+        "address": "Address",
+        "phone": "Phone Number",
+        "email": "Email Address",
+        "workingHours": "Working Hours",
+        "followUs": "FOLLOW US",
+        "locationLabel": "FIND US",
+        "locationFallback": "Visit MOODS",
+        "directions": "Get Directions",
+        "mapFooter": "We can't wait to welcome you",
+        "ctaEyebrow": "YOUR NEXT MOOD STARTS HERE",
+        "ctaTitle": "See You at MOODS!",
+        "ctaDescription": "Bring your friends and enjoy something special.",
+        "ctaButton": "Let's Go"
+    },
+    "MenuPage": {
+        "eyebrow": "A WORLD OF FLAVOR",
+        "title": "Discover Our",
+        "highlight": " Menu",
+        "description": "From your favorite classics to something new, explore the flavors that make every visit special.",
+        "explore": "Explore the menu",
+        "menuEyebrow": "OUR COLLECTION",
+        "menuTitle": "Explore the Menu",
+        "menuDescription": "Find something delicious for every mood and every moment.",
+        "allCategories": "All",
+        "searchPlaceholder": "Search for a dish...",
+        "noProducts": "No products found",
+        "tryAnotherSearch": "Try another search or choose a different category.",
+        "sortDefault": "Default sorting",
+        "sortPriceAsc": "Price: Low to High",
+        "sortPriceDesc": "Price: High to Low",
+        "addToCart": "Add to Cart",
+        "viewDetails": "View Details"
+    },
+    "ProductDetails": {
+        "eyebrow": "PRODUCT DETAILS",
+        "addToCart": "Add to Cart",
+        "decreaseQuantity": "Decrease quantity",
+        "increaseQuantity": "Increase quantity",
+        "relatedEyebrow": "YOU MAY ALSO LIKE",
+        "relatedTitle": "Complete Your Experience",
+        "relatedDescription": "Discover more delicious choices selected just for you.",
+        "backToMenu": "Back"
+    },
+    "OfferDetails": {
+        "backToOffers": "Back to offers",
+        "eyebrow": "SPECIAL OFFER",
+        "itemsTitle": "What's included",
+        "quantity": "Quantity",
+        "youSave": "You save"
+    },
+    "NotFound": {
+        "title": "Oops! Page Not Found",
+        "description": "Looks like this page went missing. Don't worry, there's plenty of delicious things waiting for you!",
+        "button": "Back to Home"
+    },
+    "About": {
+        "Hero": {
+            "label": "GET TO KNOW US",
+            "title": "More Than Just Food, It's a",
+            "titleHighlight": "MOODS Experience.",
+            "description": "At MOODS, we believe every meal should be a moment worth remembering. From delicious bites to refreshing drinks and sweet treats, we're here to make every visit special.",
+            "button": "Explore Our Menu",
+            "imageTag": "CRAFTED WITH PASSION"
+        },
+        "OurStory": {
+            "imageTag": "OUR STORY",
+            "eyebrow": "A LITTLE ABOUT US",
+            "titleStart": "More than food, ",
+            "titleHighlight": "it's a mood.",
+            "fallback": "MOODS started with a simple idea: create a place where bold flavors, handcrafted drinks, and warm hospitality come together effortlessly. Every burger, wrap, dessert, and juice is prepared fresh to match your mood."
+        },
+        "OurMission": {
+            "eyebrow": "WHAT DRIVES US",
+            "title": "Our Mission",
+            "statementLabel": "OUR PROMISE",
+            "fallback": "To serve memorable food and refreshing drinks made with fresh ingredients, generous care, and a lively atmosphere that turns everyday outings into lasting memories."
+        },
+        "WhyChooseMOODS": {
+            "eyebrow": "WHY MOODS",
+            "title": "What Makes Us Different?",
+            "description": "We care about every detail to make your experience special.",
+            "headerNote": "FRESH · BOLD · MEMORABLE",
+            "cardLabel": "THE MOODS STANDARD",
+            "fresh": {
+                "title": "Fresh Ingredients",
+                "description": "We believe great food starts with fresh, quality ingredients."
+            },
+            "passion": {
+                "title": "Made with Passion",
+                "description": "Every meal is prepared with care, passion, and attention to detail."
+            },
+            "moments": {
+                "title": "Moments That Matter",
+                "description": "We create memorable moments through great food and good vibes."
+            }
+        },
+        "VisitUs": {
+            "eyebrow": "COME SAY HELLO",
+            "title": "We'd Love to See You",
+            "description": "Visit us and enjoy your favorite MOODS moments.",
+            "cardLabel": "GET IN TOUCH",
+            "address": "Our Location",
+            "phone": "Phone Number",
+            "email": "Email Address",
+            "hours": "Working Hours",
+            "followUs": "FOLLOW US",
+            "locationLabel": "FIND US",
+            "locationFallback": "Visit MOODS",
+            "directions": "Get Directions",
+            "mapFooter": "We can't wait to welcome you",
+            "ctaEyebrow": "READY TO ORDER?",
+            "ctaTitle": "Taste the MOODS Difference",
+            "ctaDescription": "Browse our full menu of burgers, wraps, refreshing drinks, and desserts.",
+            "ctaButton": "Explore Full Menu"
+        }
     }
 }

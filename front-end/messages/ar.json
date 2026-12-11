@@ -30,5 +30,177 @@
         "description": "مكانك للوجبات السريعة والعصائر والحلويات.",
         "orderNow": "اطلب الآن",
         "offers": "العروض"
+    },
+    "Categories": {
+        "eyebrow": "مذاقات MOODS",
+        "titleStart": "اختار",
+        "titleHighlight": "مودك",
+        "description": "اكتشف تشكيلتنا واختار اللي يناسب مودك النهارده",
+        "headerNote": "طازة • لذيذة • على مزاجك",
+        "cardLabel": "اكتشف القسم"
+    },
+    "PopularProducts": {
+        "eyebrow": "المفضّل عند عملائنا",
+        "titleStart": "الأكثر",
+        "titleHighlight": "طلبًا",
+        "subtitle": "الأطباق اللي بيرجع لها الناس كل مرة",
+        "menuLink": "شاهد المنيو كامل",
+        "topPick": "الأكثر طلبًا",
+        "priceLabel": "السعر",
+        "currency": "جنيه"
+    },
+    "Offers": {
+        "eyebrow": "اختيارات مميزة",
+        "titleStart": "عروض تستاهل",
+        "titleHighlight": "تجربها",
+        "description": "جمعنالك اختيارات مميزة بأسعار أحلى",
+        "discount": "خصم",
+        "imageLabel": "عرض مميز",
+        "cardEyebrow": "عرض MOODS",
+        "itemsTitle": "العرض بيشمل",
+        "moreItems": "و {count} أصناف أخرى",
+        "saving": "وفرت {amount}"
+    },
+    "AboutPreview": {
+        "eyebrow": "حكاية MOODS",
+        "titleStart": "مش مجرد أكل،",
+        "titleHighlight": "دي حالة.",
+        "description": "في MOODS بنؤمن إن كل لحظة حلوة تستاهل طعم يليق بيها. اكتشف حكايتنا وشوف إيه اللي بيخلّي كل زيارة تجربة مختلفة.",
+        "button": "اكتشف حكايتنا",
+        "imageTag": "تجربة MOODS"
+    },
+    "Reviews": {
+        "eyebrow": "آراء عملائنا",
+        "titleStart": "تجارب",
+        "titleHighlight": "تستاهل تتحكي",
+        "description": "كلام عملائنا عن تجربتهم مع MOODS",
+        "previous": "التقييم السابق",
+        "next": "التقييم التالي",
+        "noComment": "العميل قيّم تجربته بدون إضافة تعليق",
+        "productReview": "تقييم لمنتج",
+        "restaurantReview": "تقييم تجربة MOODS",
+        "goToReview": "الانتقال للتقييم رقم {number}"
+    },
+    "VisitMOODS": {
+        "eyebrow": "مستنيين زيارتك",
+        "titleStart": "تعالى نعيش",
+        "titleHighlight": "مود MOODS",
+        "description": "مكانك المفضل للأكل الحلو واللحظات اللي تستاهل تتعاش. مستنيينك!",
+        "cardLabel": "تواصل معانا",
+        "address": "العنوان",
+        "phone": "رقم التليفون",
+        "email": "البريد الإلكتروني",
+        "workingHours": "مواعيد العمل",
+        "followUs": "تابعنا على",
+        "locationLabel": "موقعنا",
+        "locationFallback": "زورنا في MOODS",
+        "directions": "احصل على الاتجاهات",
+        "mapFooter": "مستنيينك تنورنا",
+        "ctaEyebrow": "YOUR NEXT MOOD STARTS HERE",
+        "ctaTitle": "مستنيينك في MOODS!",
+        "ctaDescription": "اجمع أصحابك وتعالى استمتع بتجربة مختلفة.",
+        "ctaButton": "يلا بينا"
+    },
+    "MenuPage": {
+        "eyebrow": "عالم من النكهات",
+        "title": "اكتشف",
+        "highlight": " قائمتنا",
+        "description": "من أطباقك المفضلة إلى نكهات جديدة، اكتشف اختياراتنا اللي بتخلي كل زيارة تجربة مميزة.",
+        "explore": "استكشف المنيو",
+        "menuEyebrow": "قائمتنا",
+        "menuTitle": "اختار اللي على مزاجك",
+        "menuDescription": "اكتشف أطباقنا واختار تجربتك المفضلة لكل وقت.",
+        "allCategories": "الكل",
+        "searchPlaceholder": "دور على أكلة...",
+        "noProducts": "مفيش منتجات",
+        "tryAnotherSearch": "جرب كلمة بحث تانية أو اختار قسم مختلف.",
+        "sortDefault": "الترتيب الافتراضي",
+        "sortPriceAsc": "السعر: من الأقل للأعلى",
+        "sortPriceDesc": "السعر: من الأعلى للأقل",
+        "addToCart": "ضيف للسلة",
+        "viewDetails": "التفاصيل"
+    },
+    "ProductDetails": {
+        "eyebrow": "تفاصيل المنتج",
+        "addToCart": "ضيف للسلة",
+        "decreaseQuantity": "تقليل الكمية",
+        "increaseQuantity": "زيادة الكمية",
+        "relatedEyebrow": "اختيارات ممكن تعجبك",
+        "relatedTitle": "جرب اختيارات تانية",
+        "relatedDescription": "اكتشف أطباق تانية من نفس القسم وكمل تجربتك معانا.",
+        "backToMenu": "رجوع"
+    },
+    "OfferDetails": {
+        "backToOffers": "العودة للعروض",
+        "eyebrow": "عرض خاص",
+        "itemsTitle": "محتويات العرض",
+        "quantity": "الكمية",
+        "youSave": "وفرت"
+    },
+    "NotFound": {
+        "title": "عفوًا! الصفحة غير موجودة",
+        "description": "يبدو أننا لم نتمكن من العثور على الصفحة التي تبحث عنها. لا تقلق، هناك الكثير من الأشياء اللذيذة بانتظارك!",
+        "button": "العودة للرئيسية"
+    },
+    "About": {
+        "Hero": {
+            "label": "اكتشف عالم مودز",
+            "title": "أكتر من مجرد أكل، دي",
+            "titleHighlight": "تجربة MOODS.",
+            "description": "في مودز، بنؤمن إن كل وجبة ممكن تكون لحظة تستحق إنها تتعاش. من الأكلات الشهية للمشروبات المنعشة والحلويات اللذيذة، هدفنا نخلي كل زيارة ليك تجربة مميزة.",
+            "button": "اكتشف المنيو",
+            "imageTag": "مذاق معمول بشغف"
+        },
+        "OurStory": {
+            "imageTag": "حكايتنا",
+            "eyebrow": "حكاية مودز",
+            "titleStart": "أكتر من مجرد أكل، ",
+            "titleHighlight": "دي حالة ومود.",
+            "fallback": "بدأت فكرة MOODS برغبة بسيطة في تقديم مكان يجمع بين الطعم القوي، المشروبات المنعشة، والقعدة المريحة. كل وجبة وحلو عندنا بيتحضر طازة عشان يظبط مودك في كل وقت."
+        },
+        "OurMission": {
+            "eyebrow": "اللي بنؤمن بيه",
+            "title": "رسالتنا",
+            "statementLabel": "وعدنا ليك",
+            "fallback": "تقديم أكلات شهية ومشروبات منعشة بمكونات طازة وجودة عالية، مع أجواء دافئة وخدمة سريعة تخلي كل خروجة لحظة حلوة تفتكرها."
+        },
+        "WhyChooseMOODS": {
+            "eyebrow": "ليه مودز؟",
+            "title": "إيه اللي بيميزنا؟",
+            "description": "بنهتم بكل تفصيلة علشان نخلي تجربتك معانا مميزة.",
+            "headerNote": "طازة • مميز • على مزاجك",
+            "cardLabel": "معيار MOODS",
+            "fresh": {
+                "title": "مكونات طازجة",
+                "description": "بنؤمن إن الأكل المميز بيبدأ بمكونات طازجة وعالية الجودة."
+            },
+            "passion": {
+                "title": "شغف في كل تفصيلة",
+                "description": "كل وجبة بنحضرها باهتمام وشغف وحرص على أدق التفاصيل."
+            },
+            "moments": {
+                "title": "لحظات تستاهل تتعاش",
+                "description": "بنصنع لحظات مميزة من خلال الأكل الحلو والأجواء الجميلة."
+            }
+        },
+        "VisitUs": {
+            "eyebrow": "مستنيين زيارتك",
+            "title": "يسعدنا نشوفك",
+            "description": "زورنا واستمتع بتجربتك المميزة مع مودز.",
+            "cardLabel": "تواصل معانا",
+            "address": "عنواننا",
+            "phone": "رقم التليفون",
+            "email": "البريد الإلكتروني",
+            "hours": "مواعيد العمل",
+            "followUs": "تابعنا على",
+            "locationLabel": "موقعنا",
+            "locationFallback": "زورنا في MOODS",
+            "directions": "احصل على الاتجاهات",
+            "mapFooter": "مستنيينك تنورنا",
+            "ctaEyebrow": "جاهز تطلب؟",
+            "ctaTitle": "عيش تجربة الطعم في MOODS",
+            "ctaDescription": "تصفح المنيو الكامل من البرجر والرابس والمشروبات المنعشة والحلويات.",
+            "ctaButton": "تصفح المنيو بالكامل"
+        }
     }
 }

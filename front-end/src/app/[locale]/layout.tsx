@@ -17,6 +17,8 @@ import { routing } from "@/i18n/routing";
 import "../globals.css";
 import Navbar from "../Components/Navbar/Navbar";
 import Footer from "../Components/Footer/Footer";
+import CartProvider from "@/context/Cart/CartProvider";
+import AuthProvider from "@/context/Auth/AuthProvider";
 
 const plusJakarta = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta",
@@ -63,15 +65,20 @@ export default async function RootLayout({
     <html
       lang={locale}
       dir={locale === "ar" ? "rtl" : "ltr"}
+      data-scroll-behavior="smooth"
       className={`${plusJakarta.variable} ${ibmPlexArabic.variable} min-h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <NextIntlClientProvider messages={messages}>
-          <Navbar />
-          <div className="min-h-screen">{children}</div>
-          <Footer />
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          <AuthProvider>
+            <CartProvider>
+              <Navbar />
+              <div className="min-h-screen">{children}</div>
+              <Footer />
+            </CartProvider>
+          </AuthProvider>
         </NextIntlClientProvider>
       </body>
-    </html>
+    </html >
   );
 }

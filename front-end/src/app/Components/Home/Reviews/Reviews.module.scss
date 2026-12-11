@@ -1,0 +1,534 @@
+.section {
+    position: relative;
+    padding: 120px 24px 110px;
+    background: #fffaF2;
+    overflow: hidden;
+    isolation: isolate;
+
+    &::before {
+        content: "";
+        position: absolute;
+        width: 480px;
+        height: 480px;
+        top: -220px;
+        inset-inline-end: -180px;
+        border-radius: 50%;
+        background: rgba(251, 176, 77, 0.11);
+        filter: blur(90px);
+        z-index: -1;
+        pointer-events: none;
+    }
+
+    &::after {
+        content: "";
+        position: absolute;
+        width: 350px;
+        height: 350px;
+        bottom: -220px;
+        inset-inline-start: -150px;
+        border-radius: 50%;
+        background: rgba(217, 119, 6, 0.08);
+        filter: blur(85px);
+        z-index: -1;
+        pointer-events: none;
+    }
+}
+
+.container {
+    position: relative;
+    max-width: 1160px;
+    margin: 0 auto;
+    z-index: 1;
+}
+
+// Header
+
+.header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 35px;
+    margin-bottom: 48px;
+}
+
+.headingContent {
+    max-width: 650px;
+
+    .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 18px;
+        color: #d97706;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+
+        &::before {
+            content: "";
+            width: 28px;
+            height: 2px;
+            background: #fbb04d;
+            border-radius: 10px;
+        }
+    }
+
+    h2 {
+        margin: 0;
+        color: #14110f;
+        font-size: clamp(34px, 5vw, 56px);
+        font-weight: 900;
+        line-height: 1.15;
+        letter-spacing: -1.8px;
+
+        span {
+            display: inline-block;
+            position: relative;
+            color: #d97706;
+            margin-inline-start: 8px;
+        }
+    }
+
+    p {
+        max-width: 480px;
+        margin: 18px 0 0;
+        color: #786c60;
+        font-size: 15px;
+        line-height: 1.9;
+    }
+}
+
+// Navigation
+
+.navigation {
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+
+    button {
+        display: grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        border: 1px solid #e6dccd;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.75);
+        color: #14110f;
+        cursor: pointer;
+        transition:
+            background 0.3s ease,
+            color 0.3s ease,
+            border-color 0.3s ease,
+            transform 0.3s ease;
+
+        &:hover {
+            background: #d97706;
+            border-color: #d97706;
+            color: #fff;
+            transform: translateY(-4px);
+        }
+
+        &:active {
+            transform: translateY(-1px);
+        }
+
+        &:focus-visible {
+            outline: 3px solid rgba(217, 119, 6, 0.3);
+            outline-offset: 4px;
+        }
+    }
+}
+
+// Review Card
+
+.reviewArea {
+    max-width: 850px;
+    margin: 0 auto;
+}
+
+.reviewCard {
+    position: relative;
+    min-height: 310px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 42px 46px 34px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 28px;
+    background:
+        radial-gradient(circle at 90% 0%,
+            rgba(251, 176, 77, 0.16),
+            transparent 35%),
+        linear-gradient(135deg, #211b17 0%, #14110f 70%);
+    box-shadow:
+        0 25px 65px rgba(35, 24, 15, 0.13),
+        0 5px 15px rgba(35, 24, 15, 0.05);
+    animation: cardEnter 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+    &::before {
+        content: "“";
+        position: absolute;
+        top: -48px;
+        inset-inline-end: 25px;
+        color: rgba(251, 176, 77, 0.07);
+        font-family: Georgia, serif;
+        font-size: 280px;
+        line-height: 1;
+        pointer-events: none;
+    }
+
+    &::after {
+        content: "";
+        position: absolute;
+        width: 190px;
+        height: 4px;
+        bottom: 0;
+        inset-inline-start: 46px;
+        background: linear-gradient(90deg, #d97706, #fbb04d);
+        border-radius: 10px 10px 0 0;
+    }
+}
+
+.cardTop {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.quoteIcon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border: 1px solid rgba(251, 176, 77, 0.25);
+    border-radius: 17px;
+    background: rgba(251, 176, 77, 0.1);
+    color: #fbb04d;
+    transform: rotate(-8deg);
+}
+
+.stars {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #fbb04d;
+
+    svg {
+        filter: drop-shadow(0 2px 5px rgba(251, 176, 77, 0.2));
+    }
+}
+
+.comment {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+    margin: 32px 0 38px;
+    color: #fffaf2;
+    font-size: clamp(17px, 2vw, 21px);
+    font-weight: 500;
+    line-height: 1.95;
+    overflow-wrap: anywhere;
+}
+
+// Footer
+
+.cardFooter {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-top: 23px;
+    border-top: 1px solid rgba(255, 250, 242, 0.12);
+}
+
+.userInfo {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    h3 {
+        margin: 0;
+        color: #fffaf2;
+        font-size: 15px;
+        font-weight: 800;
+    }
+
+    span {
+        display: block;
+        margin-top: 5px;
+        color: #b7a99a;
+        font-size: 12px;
+    }
+}
+
+.avatar {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border: 1px solid rgba(251, 176, 77, 0.45);
+    border-radius: 50%;
+    background: linear-gradient(135deg, #fbb04d, #d97706);
+    color: #211b17;
+    font-size: 17px;
+    font-weight: 900;
+    box-shadow: 0 5px 15px rgba(217, 119, 6, 0.2);
+}
+
+.reviewNumber {
+    color: #fbb04d;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    font-variant-numeric: tabular-nums;
+}
+
+// Pagination
+
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 30px;
+
+    button {
+        width: 7px;
+        height: 7px;
+        padding: 0;
+        border: 0;
+        border-radius: 20px;
+        background: #d7cabb;
+        cursor: pointer;
+        transition:
+            width 0.35s ease,
+            background 0.35s ease,
+            transform 0.35s ease;
+
+        &:hover {
+            transform: scale(1.2);
+        }
+
+        &:focus-visible {
+            outline: 2px solid #d97706;
+            outline-offset: 4px;
+        }
+
+        &.activeDot {
+            width: 27px;
+            background: #d97706;
+        }
+    }
+}
+
+// Scroll Reveal
+
+.reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition:
+        opacity 0.75s cubic-bezier(0.2, 0.7, 0.2, 1),
+        transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
+    will-change: opacity, transform;
+}
+
+.reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+// Card animation
+
+@keyframes cardEnter {
+    from {
+        opacity: 0.5;
+        transform: translateY(12px) scale(0.985);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+// Responsive
+
+@media (max-width: 768px) {
+    .section {
+        padding: 90px 20px 85px;
+    }
+
+    .header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 25px;
+        margin-bottom: 35px;
+    }
+
+    .headingContent {
+        h2 {
+            font-size: clamp(32px, 7vw, 44px);
+        }
+
+        p {
+            font-size: 14px;
+        }
+    }
+
+    .navigation {
+        align-self: flex-end;
+
+        button {
+            width: 43px;
+            height: 43px;
+        }
+    }
+
+    .reviewCard {
+        min-height: 300px;
+        padding: 32px 28px 27px;
+        border-radius: 23px;
+
+        &::after {
+            inset-inline-start: 28px;
+        }
+    }
+
+    .comment {
+        margin: 27px 0 32px;
+        font-size: 17px;
+    }
+}
+
+@media (max-width: 480px) {
+    .section {
+        padding: 75px 16px;
+    }
+
+    .header {
+        margin-bottom: 28px;
+    }
+
+    .headingContent {
+        .eyebrow {
+            font-size: 10px;
+            letter-spacing: 2px;
+        }
+
+        h2 {
+            font-size: 32px;
+            letter-spacing: -1px;
+        }
+
+        p {
+            margin-top: 13px;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+    }
+
+    .navigation {
+        button {
+            width: 40px;
+            height: 40px;
+        }
+    }
+
+    .reviewCard {
+        min-height: 285px;
+        padding: 25px 21px 23px;
+        border-radius: 20px;
+
+        &::before {
+            font-size: 210px;
+            top: -30px;
+        }
+
+        &::after {
+            inset-inline-start: 21px;
+            width: 130px;
+        }
+    }
+
+    .quoteIcon {
+        width: 43px;
+        height: 43px;
+        border-radius: 14px;
+
+        svg {
+            width: 21px;
+        }
+    }
+
+    .stars {
+        gap: 3px;
+
+        svg {
+            width: 15px;
+            height: 15px;
+        }
+    }
+
+    .comment {
+        margin: 25px 0 28px;
+        font-size: 15px;
+        line-height: 1.85;
+    }
+
+    .cardFooter {
+        padding-top: 18px;
+    }
+
+    .userInfo {
+        gap: 10px;
+
+        h3 {
+            font-size: 13px;
+        }
+
+        span {
+            font-size: 10px;
+        }
+    }
+
+    .avatar {
+        width: 38px;
+        height: 38px;
+        font-size: 15px;
+    }
+
+    .reviewNumber {
+        font-size: 10px;
+        letter-spacing: 1px;
+    }
+
+    .pagination {
+        margin-top: 24px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+        will-change: auto;
+    }
+
+    .reviewCard {
+        animation: none;
+    }
+
+    .navigation button,
+    .pagination button {
+        transition: none;
+    }
+}

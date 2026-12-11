@@ -1,9 +1,8 @@
 
-"use client";
 
-import Link from "next/link";
+"use client";
+import { Link, usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { usePathname } from "@/i18n/navigation";
 import { UserRound, ShoppingBag } from "lucide-react";
 import LanguageSwitcher from "../LanguageSwitcher/LanguageSwitcher";
 import Image from "next/image";

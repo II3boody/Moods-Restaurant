@@ -72,10 +72,20 @@ html[dir="rtl"] {
   --font-display: var(--font-ibm-plex-arabic);
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 /* GLOBAL STYLES */
 
 body {
   @apply min-h-full bg-cream text-ink font-sans antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 :focus-visible {

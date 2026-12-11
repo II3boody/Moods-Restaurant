@@ -1,0 +1,155 @@
+.page {
+    min-height: 70vh;
+    padding: 140px 24px 100px;
+    background: #fffaF2;
+    color: #14110f;
+}
+
+.container {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.backLink {
+    display: inline-block;
+    margin-bottom: 40px;
+    color: #786c60;
+    text-decoration: none;
+    transition: color 0.2s ease;
+
+    &:hover {
+        color: #d97706;
+    }
+}
+
+.content {
+    display: grid;
+    grid-template-columns: 1fr 0.9fr;
+    gap: 70px;
+    align-items: start;
+}
+
+.info {
+    padding: 35px 0;
+
+    h1 {
+        margin: 18px 0;
+        font-size: clamp(2.5rem, 5vw, 4.5rem);
+        line-height: 1.1;
+        font-weight: 700;
+    }
+}
+
+.eyebrow {
+    color: #d97706;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.description {
+    max-width: 500px;
+    color: #786c60;
+    font-size: 1.1rem;
+    line-height: 1.8;
+}
+
+.priceArea {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 35px;
+}
+
+.currentPrice {
+    color: #d97706;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.oldPrice {
+    color: #a69a8d;
+    font-size: 1.1rem;
+    text-decoration: line-through;
+}
+
+.savings {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 8px 14px;
+    border-radius: 30px;
+    background: #f5e6cd;
+    color: #9a5b12;
+    font-weight: 600;
+}
+
+.itemsSection {
+    padding: 30px;
+    border: 1px solid #e6dccd;
+    border-radius: 20px;
+    background: #fff;
+
+    h2 {
+        margin-bottom: 24px;
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+}
+
+.items {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px;
+    border: 1px solid #eee7dc;
+    border-radius: 12px;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+
+    &:hover {
+        border-color: #d97706;
+        transform: translateY(-2px);
+    }
+
+    h3 {
+        margin-bottom: 6px;
+        font-weight: 600;
+    }
+
+    span {
+        color: #786c60;
+        font-size: 0.9rem;
+    }
+}
+
+.itemArrow {
+    font-size: 1.3rem;
+}
+
+@media (max-width: 768px) {
+    .page {
+        padding: 110px 18px 70px;
+    }
+
+    .content {
+        grid-template-columns: 1fr;
+        gap: 35px;
+    }
+
+    .info {
+        padding: 10px 0;
+    }
+
+    .itemsSection {
+        padding: 22px 16px;
+    }
+}

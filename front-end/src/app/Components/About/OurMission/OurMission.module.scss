@@ -1,0 +1,306 @@
+.section {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 96px 0 132px;
+    background: #fffaf2;
+    color: #14110f;
+
+    /* Concentric decorative rings (matching Home Offers) */
+    &::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        width: 440px;
+        height: 440px;
+        top: 14%;
+        inset-inline-start: -220px;
+        border: 1px solid rgb(217 119 6 / 12%);
+        border-radius: 50%;
+        box-shadow:
+            0 0 0 45px rgb(217 119 6 / 3%),
+            0 0 0 90px rgb(217 119 6 / 2%);
+        pointer-events: none;
+    }
+
+    /* Jagged polygon edge leading into WhyChooseMOODS (#f3e8d8) */
+    &::after {
+        content: "";
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        width: 100%;
+        height: 46px;
+        background: #f3e8d8;
+        clip-path: polygon(
+            0 65%,
+            14% 25%,
+            29% 80%,
+            43% 35%,
+            58% 95%,
+            72% 30%,
+            86% 75%,
+            100% 25%,
+            100% 100%,
+            0 100%
+        );
+        pointer-events: none;
+    }
+}
+
+.container {
+    width: min(1160px, calc(100% - 48px));
+    margin-inline: auto;
+}
+
+.heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 28px;
+    margin-bottom: 42px;
+
+    h2 {
+        margin: 0;
+        color: #14110f;
+        font-size: clamp(34px, 5vw, 54px);
+        font-weight: 900;
+        line-height: 1.15;
+        letter-spacing: -1.8px;
+    }
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    color: #d97706;
+    font-size: 11px;
+    font-weight: 850;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+
+    &::before {
+        content: "";
+        width: 28px;
+        height: 2px;
+        border-radius: 10px;
+        background: #fbb04d;
+    }
+}
+
+.headingDecoration {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding-bottom: 12px;
+
+    span {
+        display: block;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #d97706;
+
+        &:nth-child(2) {
+            width: 35px;
+            border-radius: 20px;
+            background: #e9b76f;
+        }
+
+        &:nth-child(3) {
+            background: #e6d1b5;
+        }
+    }
+}
+
+.card {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(32px, 5vw, 54px);
+    border: 1px solid #e8d8c3;
+    border-radius: 28px;
+    background:
+        radial-gradient(circle at 95% 0%, rgba(251, 176, 77, 0.16), transparent 36%),
+        #ffffff;
+    box-shadow:
+        0 20px 55px rgba(20, 17, 15, 0.08),
+        0 4px 12px rgba(20, 17, 15, 0.03);
+    transition:
+        transform 0.35s ease,
+        box-shadow 0.35s ease,
+        border-color 0.35s ease;
+
+    &::before {
+        content: "";
+        position: absolute;
+        top: 26px;
+        bottom: 26px;
+        inset-inline-start: 0;
+        width: 5px;
+        border-radius: 0 8px 8px 0;
+        background: linear-gradient(180deg, #fbb04d, #d97706);
+    }
+
+    &:hover {
+        transform: translateY(-4px);
+        border-color: rgba(217, 119, 6, 0.4);
+        box-shadow: 0 26px 65px rgba(20, 17, 15, 0.12);
+    }
+}
+
+.section[dir="rtl"] .card::before {
+    border-radius: 8px 0 0 8px;
+}
+
+.cardTop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border: 1px solid rgba(217, 119, 6, 0.24);
+    border-radius: 999px;
+    background: rgba(251, 176, 77, 0.15);
+    color: #b45309;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+}
+
+.quoteMark {
+    color: rgba(217, 119, 6, 0.22);
+    font-family: Georgia, serif;
+    font-size: 64px;
+    font-weight: 900;
+    line-height: 0.7;
+    user-select: none;
+}
+
+.missionText {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 14px;
+
+    p {
+        max-width: 880px;
+        margin: 0;
+        color: #2e2824;
+        font-size: clamp(1.12rem, 1.8vw, 1.45rem);
+        font-weight: 500;
+        line-height: 1.85;
+    }
+}
+
+.cardGlow {
+    position: absolute;
+    bottom: -90px;
+    inset-inline-end: -60px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(251, 176, 77, 0.18), transparent 70%);
+    pointer-events: none;
+    animation: floatGlow 7s ease-in-out infinite;
+}
+
+.section[dir="rtl"] {
+    .eyebrow,
+    .badge {
+        letter-spacing: 0;
+    }
+
+    .heading h2 {
+        letter-spacing: 0;
+        line-height: 1.3;
+    }
+
+    .missionText p {
+        line-height: 2;
+    }
+}
+
+@keyframes floatGlow {
+    0%,
+    100% {
+        transform: translate(0, 0);
+    }
+
+    50% {
+        transform: translate(-18px, -14px);
+    }
+}
+
+/* SCROLL REVEAL */
+
+.reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition:
+        opacity 0.75s cubic-bezier(0.2, 0.7, 0.2, 1),
+        transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
+    will-change: opacity, transform;
+}
+
+.reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.card.reveal {
+    transition-delay: 140ms;
+}
+
+@media (max-width: 768px) {
+    .section {
+        padding: 76px 0 105px;
+    }
+
+    .container {
+        width: min(100% - 36px, 600px);
+    }
+
+    .heading {
+        margin-bottom: 28px;
+    }
+
+    .headingDecoration {
+        display: none;
+    }
+
+    .card {
+        padding: 28px 22px;
+        border-radius: 22px;
+    }
+
+    .quoteMark {
+        font-size: 48px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+        will-change: auto;
+    }
+
+    .card {
+        transition: none;
+    }
+
+    .cardGlow {
+        animation: none;
+    }
+}

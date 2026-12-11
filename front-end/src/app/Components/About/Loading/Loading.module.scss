@@ -1,0 +1,80 @@
+.loading {
+    min-height: 100vh;
+    background: #fffaf2;
+}
+
+.heroSkeleton {
+    padding: clamp(64px, 8vw, 108px) 24px;
+}
+
+.container {
+    width: min(1200px, 100%);
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+    align-items: center;
+    gap: clamp(36px, 5.5vw, 68px);
+}
+
+.textCol {
+    display: grid;
+    gap: 18px;
+}
+
+.bar,
+.mediaBox {
+    border-radius: 14px;
+    background: linear-gradient(90deg, #f3e8d8 25%, #faefe0 50%, #f3e8d8 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.sm {
+    width: 140px;
+    height: 18px;
+}
+
+.lg {
+    width: 90%;
+    height: 54px;
+}
+
+.md {
+    width: 75%;
+    height: 22px;
+}
+
+.btn {
+    width: 190px;
+    height: 50px;
+    margin-top: 8px;
+}
+
+.mediaBox {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 16px 72px 16px 16px;
+}
+
+@keyframes shimmer {
+    from {
+        background-position: 200% 0;
+    }
+
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@media (max-width: 960px) {
+    .container {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bar,
+    .mediaBox {
+        animation: none;
+    }
+}

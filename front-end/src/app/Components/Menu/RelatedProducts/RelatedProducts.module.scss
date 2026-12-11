@@ -1,0 +1,251 @@
+.section {
+    position: relative;
+    padding: 100px 24px 120px;
+    background:
+        radial-gradient(circle at 90% 10%, rgba(217, 119, 6, 0.08), transparent 30%),
+        #f7eee0;
+    color: #211b16;
+    overflow: hidden;
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, #e6dccd, transparent);
+    }
+}
+
+.container {
+    width: min(1200px, 100%);
+    margin: 0 auto;
+}
+
+.header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 48px;
+}
+
+.heading {
+    max-width: 650px;
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    color: #d97706;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+
+    &::before {
+        content: "";
+        width: 28px;
+        height: 2px;
+        background: #d97706;
+    }
+}
+
+.title {
+    margin: 0 0 14px;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+}
+
+.description {
+    margin: 0;
+    color: #786c60;
+    font-size: 0.95rem;
+    line-height: 1.8;
+}
+
+.viewAll {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 20px;
+    border: 1px solid #e6dccd;
+    border-radius: 30px;
+    background: #fff;
+    color: #786c60;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+        color 0.3s ease,
+        border-color 0.3s ease,
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+
+    &:hover {
+        color: #d97706;
+        border-color: #d97706;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(217, 119, 6, 0.1);
+    }
+
+    &:focus-visible {
+        outline: 3px solid rgba(217, 119, 6, 0.35);
+        outline-offset: 3px;
+    }
+}
+
+.swiper {
+    width: 100%;
+    padding: 8px 3px 10px;
+}
+
+.slide {
+    height: auto;
+    display: flex;
+
+    >* {
+        width: 100%;
+    }
+}
+
+/* Custom controls: arrows + dots, all in one centered row */
+
+.controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    margin-top: 34px;
+}
+
+.navButton {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: 1px solid #e6dccd;
+    border-radius: 50%;
+    background: #fffaf2;
+    color: #d97706;
+    cursor: pointer;
+    transition:
+        background 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+
+    &:hover:not(.navDisabled) {
+        transform: translateY(-2px);
+        background: #d97706;
+        border-color: #d97706;
+        color: #fffaf2;
+        box-shadow: 0 10px 22px rgba(217, 119, 6, 0.2);
+    }
+
+    &:focus-visible {
+        outline: 3px solid rgba(217, 119, 6, 0.35);
+        outline-offset: 3px;
+    }
+}
+
+.navDisabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.hidden {
+    display: none;
+}
+
+.dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    flex-wrap: wrap;
+}
+
+.bullet {
+    display: block;
+    width: 8px;
+    height: 8px;
+    border-radius: 10px;
+    background: #c9b9a5;
+    cursor: pointer;
+    transition:
+        width 0.3s ease,
+        background 0.3s ease;
+
+    &:hover {
+        background: #a85d12;
+    }
+
+    &:focus-visible {
+        outline: 2px solid rgba(217, 119, 6, 0.5);
+        outline-offset: 3px;
+    }
+}
+
+.bulletActive {
+    width: 26px;
+    background: #d97706;
+
+    &:hover {
+        background: #d97706;
+    }
+}
+
+:global([dir="rtl"]) {
+
+    .title,
+    .eyebrow {
+        letter-spacing: 0;
+    }
+}
+
+@media (max-width: 900px) {
+    .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+    }
+}
+
+@media (max-width: 640px) {
+    .section {
+        padding: 75px 20px 95px;
+    }
+
+    .header {
+        margin-bottom: 32px;
+    }
+
+    .controls {
+        gap: 14px;
+        margin-top: 26px;
+    }
+
+    .navButton {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .viewAll,
+    .navButton,
+    .bullet {
+        transition: none;
+    }
+}
