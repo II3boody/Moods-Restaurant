@@ -1,0 +1,117 @@
+.sidebar {
+    width: 270px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 30px 20px;
+    background: #14110f;
+    color: #fffaF2;
+    flex-shrink: 0;
+}
+
+.logo {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 0 12px 35px;
+    border-bottom: 1px solid rgba(255, 250, 242, 0.1);
+
+    span {
+        color: #fbb04d;
+        font-size: 28px;
+        font-weight: 900;
+        letter-spacing: 2px;
+    }
+
+    small {
+        color: #a99f93;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 2px;
+    }
+}
+
+.navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 35px;
+}
+
+.navLabel {
+    padding: 0 12px;
+    margin-bottom: 12px;
+    color: #81776d;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.navItem {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 14px;
+    border-radius: 10px;
+    color: #b9afa3;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.25s ease;
+
+    &:hover {
+        color: #fffaF2;
+        background: rgba(251, 176, 77, 0.1);
+    }
+}
+
+.active {
+    color: #14110f;
+    background: #fbb04d;
+
+    &:hover {
+        color: #14110f;
+        background: #fbb04d;
+    }
+}
+
+.sidebarFooter {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: auto;
+    padding: 22px 12px 0;
+    border-top: 1px solid rgba(255, 250, 242, 0.1);
+
+    span {
+        color: #fffaF2;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    small {
+        color: #81776d;
+        font-size: 11px;
+    }
+}
+
+.backToSite {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(251, 176, 77, 0.2);
+    color: #fbb04d;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: 0.25s ease;
+
+    &:hover {
+        background: rgba(251, 176, 77, 0.12);
+        border-color: #fbb04d;
+        transform: translateX(-3px);
+    }
+}

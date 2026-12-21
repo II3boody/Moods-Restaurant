@@ -1,0 +1,23 @@
+.adminLayout {
+    display: flex;
+    min-height: 100vh;
+    background: #f7eee0;
+}
+
+.mainWrapper {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.mainContent {
+    flex: 1;
+    padding: 35px;
+}
+
+@media (max-width: 768px) {
+    .mainContent {
+        padding: 22px 18px;
+    }
+}

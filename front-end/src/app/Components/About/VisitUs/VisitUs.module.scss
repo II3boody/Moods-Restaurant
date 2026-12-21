@@ -1,3 +1,5 @@
+$ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+
 .section {
     --prev-bg: #f3e8d8; // WhyChooseMOODS above
     --next-bg: #14110f; // Footer below (bg-ink)
@@ -85,7 +87,18 @@
         height: 2px;
         border-radius: 10px;
         background: #fbb04d;
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 0.6s $ease-out-expo 140ms;
     }
+}
+
+.section[dir="rtl"] .eyebrow::before {
+    transform-origin: right center;
+}
+
+.header.visible .eyebrow::before {
+    transform: scaleX(1);
 }
 
 .content {
@@ -113,6 +126,12 @@
         0 25px 65px rgba(35, 24, 15, 0.13),
         0 5px 15px rgba(35, 24, 15, 0.05);
     color: #fffaf2;
+    transition:
+        opacity 0.78s $ease-out-expo var(--reveal-delay, 0ms),
+        translate 0.78s $ease-out-expo var(--reveal-delay, 0ms),
+        transform 0.36s $ease-out-expo,
+        box-shadow 0.36s $ease-out-expo,
+        border-color 0.32s ease;
 
     &::after {
         content: "";
@@ -123,7 +142,24 @@
         inset-inline-start: 38px;
         border-radius: 10px 10px 0 0;
         background: linear-gradient(90deg, #d97706, #fbb04d);
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 0.7s $ease-out-expo 320ms;
     }
+
+    &:hover {
+        transform: translateY(-4px);
+        border-color: rgba(251, 176, 77, 0.25);
+        box-shadow: 0 30px 70px rgba(35, 24, 15, 0.18);
+    }
+}
+
+.section[dir="rtl"] .infoCard::after {
+    transform-origin: right center;
+}
+
+.infoCard.visible::after {
+    transform: scaleX(1);
 }
 
 .cardTop {
@@ -159,6 +195,22 @@
     align-items: center;
     gap: 17px;
     min-width: 0;
+    opacity: 0;
+    translate: 0 14px;
+    transition:
+        opacity 0.58s $ease-out-expo,
+        translate 0.58s $ease-out-expo;
+}
+
+.infoCard.visible .contactItem {
+    opacity: 1;
+    translate: 0 0;
+
+    @for $i from 1 through 4 {
+        &:nth-child(#{$i}) {
+            transition-delay: #{180 + $i * 65}ms;
+        }
+    }
 }
 
 .iconBox {
@@ -172,12 +224,14 @@
     background: rgba(251, 176, 77, 0.1);
     color: #fbb04d;
     transition:
-        background 0.3s ease,
-        transform 0.3s ease;
+        background-color 0.28s ease,
+        border-color 0.28s ease,
+        transform 0.3s $ease-out-expo;
 }
 
 .contactItem:hover .iconBox {
-    transform: translateY(-3px);
+    transform: translateY(-3px) scale(1.04);
+    border-color: rgba(251, 176, 77, 0.45);
     background: rgba(251, 176, 77, 0.2);
 }
 
@@ -239,7 +293,11 @@
         border: 1px solid rgba(255, 250, 242, 0.14);
         border-radius: 13px;
         color: #fffaf2;
-        transition: all 0.3s ease;
+        transition:
+            transform 0.3s $ease-out-expo,
+            border-color 0.25s ease,
+            background-color 0.25s ease,
+            color 0.25s ease;
 
         &:hover {
             transform: translateY(-4px);
@@ -263,6 +321,18 @@
     box-shadow:
         0 25px 65px rgba(35, 24, 15, 0.08),
         0 5px 15px rgba(35, 24, 15, 0.04);
+    transition:
+        opacity 0.78s $ease-out-expo var(--reveal-delay, 0ms),
+        translate 0.78s $ease-out-expo var(--reveal-delay, 0ms),
+        transform 0.36s $ease-out-expo,
+        box-shadow 0.36s $ease-out-expo,
+        border-color 0.32s ease;
+
+    &:hover {
+        transform: translateY(-4px);
+        border-color: #d8c7ad;
+        box-shadow: 0 30px 70px rgba(35, 24, 15, 0.12);
+    }
 }
 
 .mapVisual {
@@ -320,9 +390,13 @@
         border: 1px solid #e6dccd;
         border-radius: 12px;
         color: #d97706;
-        transition: all 0.25s ease;
+        transition:
+            transform 0.28s $ease-out-expo,
+            border-color 0.25s ease,
+            background-color 0.25s ease;
 
         &:hover {
+            transform: translateY(-2px);
             border-color: #d97706;
             background: rgba(251, 176, 77, 0.16);
         }
@@ -425,14 +499,26 @@
         text-decoration: none;
         box-shadow: 0 14px 30px rgba(23, 19, 16, 0.28);
         transition:
-            transform 0.3s ease,
-            background 0.3s ease,
-            gap 0.25s ease;
+            transform 0.3s $ease-out-expo,
+            background-color 0.25s ease,
+            box-shadow 0.3s $ease-out-expo;
+
+        svg {
+            transition: transform 0.3s $ease-out-expo;
+        }
 
         &:hover {
             transform: translateY(-4px);
             background: #2a221b;
-            gap: 14px;
+            box-shadow: 0 18px 36px rgba(23, 19, 16, 0.34);
+
+            svg {
+                transform: translate(3px, -3px);
+            }
+        }
+
+        &:active {
+            transform: translateY(-1px) scale(0.985);
         }
     }
 }
@@ -449,38 +535,51 @@
         letter-spacing: 0;
         line-height: 1.3;
     }
+
+    .bottomCTA > a:hover svg {
+        transform: translate(-3px, -3px);
+    }
 }
 
 /* Scroll reveal */
 
 .reveal {
     opacity: 0;
-    transform: translateY(32px);
+    translate: 0 28px;
+    will-change: opacity, translate;
+}
+
+.header.reveal,
+.bottomCTA.reveal {
     transition:
-        opacity 0.75s cubic-bezier(0.2, 0.7, 0.2, 1),
-        transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
-    will-change: opacity, transform;
+        opacity 0.78s $ease-out-expo,
+        translate 0.78s $ease-out-expo;
+}
+
+.infoCard.reveal {
+    --reveal-delay: 80ms;
+    translate: 0 32px;
+}
+
+.mapCard.reveal {
+    --reveal-delay: 180ms;
+    translate: 0 32px;
+}
+
+.bottomCTA.reveal {
+    translate: 0 34px;
 }
 
 .reveal.visible {
     opacity: 1;
-    transform: translateY(0);
-}
-
-.infoCard.reveal {
-    transition-delay: 80ms;
-}
-
-.mapCard.reveal {
-    transition-delay: 180ms;
-}
-
-.bottomCTA.reveal {
-    transition-delay: 120ms;
+    translate: 0 0;
+    will-change: auto;
 }
 
 @media (max-width: 900px) {
-    .section {
+    $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+
+.section {
         --spike: 24px;
         padding: 90px 20px 92px;
     }
@@ -500,7 +599,9 @@
 }
 
 @media (max-width: 600px) {
-    .section {
+    $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+
+.section {
         --spike: 20px;
         padding: 75px 16px 76px;
     }
@@ -577,17 +678,27 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .reveal {
+    .reveal,
+    .contactItem {
         opacity: 1;
-        transform: none;
+        translate: none;
         transition: none;
         will-change: auto;
     }
 
+    .eyebrow::before,
+    .infoCard::after {
+        transform: none;
+        transition: none;
+    }
+
+    .infoCard,
+    .mapCard,
     .iconBox,
     .socials a,
     .mapFooter a,
-    .bottomCTA > a {
+    .bottomCTA > a,
+    .bottomCTA > a svg {
         transition: none;
     }
 }

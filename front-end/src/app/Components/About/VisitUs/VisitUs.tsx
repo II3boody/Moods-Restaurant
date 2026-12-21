@@ -28,8 +28,17 @@ export default function VisitUs({ about, locale }: VisitUsProps) {
     const t = useTranslations("About.VisitUs");
     const isArabic = locale === "ar";
 
-    const { sectionRef, isVisible } = useScrollReveal();
+    const { sectionRef, isVisible } = useScrollReveal({
+        once: true,
+        threshold: 0.08,
+    });
+    const { sectionRef: ctaRef, isVisible: isCtaVisible } =
+        useScrollReveal<HTMLDivElement>({
+            once: true,
+            threshold: 0.16,
+        });
     const revealClass = isVisible ? styles.visible : "";
+    const ctaRevealClass = isCtaVisible ? styles.visible : "";
 
     const directionsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
         MAP_QUERY
@@ -198,7 +207,8 @@ export default function VisitUs({ about, locale }: VisitUsProps) {
                 </div>
 
                 <div
-                    className={`${styles.bottomCTA} ${styles.reveal} ${revealClass}`}
+                    ref={ctaRef}
+                    className={`${styles.bottomCTA} ${styles.reveal} ${ctaRevealClass}`}
                 >
                     <span>{t("ctaEyebrow")}</span>
                     <h3>{t("ctaTitle")}</h3>

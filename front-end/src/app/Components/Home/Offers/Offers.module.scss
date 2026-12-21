@@ -134,6 +134,7 @@
     border-radius: 24px;
     background: #fffaF2;
     box-shadow: 0 12px 35px rgb(54 37 18 / 5%);
+    cursor: pointer;
 
     transition:
         transform 0.35s ease,
@@ -565,7 +566,27 @@
     transform: translateY(-7px);
 }
 
+.cardLink {
+    color: inherit;
+    text-decoration: none;
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+    }
+
+    &:focus-visible {
+        outline: 2px solid #d97706;
+        outline-offset: 4px;
+        border-radius: 6px;
+    }
+}
+
 .productLink {
+    position: relative;
+    z-index: 4;
     color: inherit;
     text-decoration: none;
     transition: color 0.2s ease;

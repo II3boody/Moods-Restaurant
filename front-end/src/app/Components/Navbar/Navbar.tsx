@@ -4,6 +4,7 @@
 import { Link, usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { UserRound, ShoppingBag } from "lucide-react";
+import useAuth from "@/context/Auth/useAuth";
 import LanguageSwitcher from "../LanguageSwitcher/LanguageSwitcher";
 import Image from "next/image";
 
@@ -17,6 +18,25 @@ const links = [
 export default function Navbar() {
     const t = useTranslations("Navbar");
     const pathname = usePathname();
+    const { user, isAuthenticated } = useAuth();
+
+    const isAdmin = Boolean(
+        isAuthenticated &&
+        user?.is_active &&
+        user.role === "super_admin"
+    );
+
+    const accountHref = !isAuthenticated
+        ? "/login"
+        : isAdmin
+            ? "/admin"
+            : "/";
+
+    const accountLabel = !isAuthenticated
+        ? "Account"
+        : isAdmin
+            ? "Dashboard"
+            : user?.full_name || "Account";
 
     return (
         <header className="sticky top-0 z-40 bg-ink text-white">
@@ -62,11 +82,21 @@ export default function Navbar() {
                     <LanguageSwitcher />
 
                     <Link
-                        href="/login"
-                        className="rounded-ctl p-2 transition-colors hover:bg-ink-3"
-                        aria-label="Account"
+                        href={accountHref}
+                        className="relative rounded-ctl p-2 transition-colors hover:bg-ink-3"
+                        aria-label={accountLabel}
+                        title={accountLabel}
                     >
-                        <UserRound size={20} />
+                        <UserRound
+                            size={20}
+                            className={isAuthenticated ? "text-flame" : undefined}
+                        />
+                        {isAuthenticated && (
+                            <span
+                                aria-hidden="true"
+                                className="absolute end-1.5 top-1.5 h-2 w-2 rounded-full bg-flame ring-2 ring-ink"
+                            />
+                        )}
                     </Link>
 
                     <Link

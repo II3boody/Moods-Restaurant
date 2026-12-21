@@ -11,12 +11,14 @@ export type LoginPayload = {
     password: string;
 };
 
+export type UserRole = "customer" | "admin" | "super_admin";
+
 export type User = {
     id: number;
     full_name: string;
     email: string;
     phone: string | null;
-    role: string;
+    role: UserRole;
     is_active: boolean;
     created_at: string;
 };

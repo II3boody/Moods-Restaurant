@@ -1,0 +1,280 @@
+$ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+
+.hero {
+    --spike: 30px;
+
+    position: relative;
+    z-index: 2;
+    isolation: isolate;
+    overflow: hidden;
+    padding: clamp(92px, 11vw, 138px) 24px clamp(104px, 12vw, 148px);
+    background:
+        radial-gradient(circle at 80% 28%, rgba(251, 176, 77, 0.14), transparent 36%),
+        radial-gradient(circle at 18% 72%, rgba(217, 119, 6, 0.08), transparent 34%),
+        linear-gradient(135deg, #1f1b18 0%, #14110f 65%, #21170f 100%);
+    color: #fffaf2;
+
+    /* Mask the bottom edge into pointing-down sawtooth teeth so ContactSection's live gradient shows through seamlessly */
+    -webkit-mask-image:
+        linear-gradient(#000, #000),
+        conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg);
+    -webkit-mask-size:
+        100% calc(100% - var(--spike) + 1px),
+        calc(var(--spike) * 2) var(--spike);
+    -webkit-mask-position:
+        top left,
+        bottom center;
+    -webkit-mask-repeat:
+        no-repeat,
+        repeat-x;
+    mask-image:
+        linear-gradient(#000, #000),
+        conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg);
+    mask-size:
+        100% calc(100% - var(--spike) + 1px),
+        calc(var(--spike) * 2) var(--spike);
+    mask-position:
+        top left,
+        bottom center;
+    mask-repeat:
+        no-repeat,
+        repeat-x;
+
+    /* Subtle dotted grid texture (matching MenuHero) */
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        opacity: 0.12;
+        background-image: radial-gradient(#fffaf2 0.7px, transparent 0.7px);
+        background-size: 24px 24px;
+        mask-image: linear-gradient(to bottom, black, transparent 85%);
+        pointer-events: none;
+    }
+}
+
+.backgroundShape {
+    position: absolute;
+    z-index: -1;
+    top: 8%;
+    left: 50%;
+    width: min(580px, 82vw);
+    aspect-ratio: 1;
+    border: 1px solid rgba(255, 250, 242, 0.07);
+    border-radius: 50%;
+    transform: translateX(-50%);
+    animation: shapeReveal 1.4s $ease-out-expo both;
+    pointer-events: none;
+
+    &::before,
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 11%;
+        border: 1px solid rgba(251, 176, 77, 0.11);
+        border-radius: 50%;
+    }
+
+    &::after {
+        inset: 24%;
+    }
+}
+
+.container {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 880px);
+    margin-inline: auto;
+    text-align: center;
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    color: #fbb04d;
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    animation: fadeUp 0.72s $ease-out-expo 0.04s both;
+
+    &::before,
+    &::after {
+        content: "";
+        width: 28px;
+        height: 2px;
+        border-radius: 10px;
+        background: currentColor;
+        opacity: 0.75;
+    }
+}
+
+.title {
+    margin: 0 auto;
+    color: #fffaf2;
+    font-size: clamp(2.5rem, 6vw, 4.85rem);
+    font-weight: 850;
+    line-height: 1.12;
+    letter-spacing: -0.045em;
+    animation: fadeUp 0.78s $ease-out-expo 0.1s both;
+
+    span {
+        display: block;
+        margin-top: 8px;
+        color: #fbb04d;
+        font-family: Georgia, serif;
+        font-style: italic;
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        animation: fadeUp 0.82s $ease-out-expo 0.18s both;
+    }
+}
+
+.description {
+    max-width: 580px;
+    margin: 24px auto 0;
+    color: rgba(255, 250, 242, 0.7);
+    font-size: 1.02rem;
+    line-height: 1.9;
+    animation: fadeUp 0.8s $ease-out-expo 0.26s both;
+}
+
+.scrollLink {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 34px;
+    min-height: 48px;
+    padding: 0 24px;
+    border: 1px solid rgba(251, 176, 77, 0.38);
+    border-radius: 999px;
+    background: rgba(251, 176, 77, 0.06);
+    color: #fbb04d;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: none;
+    animation: fadeUp 0.8s $ease-out-expo 0.34s both;
+    transition:
+        background-color 0.28s ease,
+        color 0.28s ease,
+        border-color 0.28s ease,
+        transform 0.3s $ease-out-expo,
+        box-shadow 0.3s $ease-out-expo;
+
+    svg {
+        transition: transform 0.3s $ease-out-expo;
+    }
+
+    &:hover {
+        background: #fbb04d;
+        border-color: #fbb04d;
+        color: #14110f;
+        transform: translateY(-3px);
+        box-shadow: 0 12px 28px -8px rgba(251, 176, 77, 0.45);
+
+        svg {
+            transform: translateY(3px);
+        }
+    }
+
+    &:active {
+        transform: translateY(-1px) scale(0.985);
+    }
+}
+
+.hero[dir="rtl"] {
+    .eyebrow {
+        letter-spacing: 0;
+    }
+
+    .title {
+        letter-spacing: 0;
+        line-height: 1.28;
+
+        span {
+            font-family: inherit;
+            font-style: normal;
+            letter-spacing: 0;
+        }
+    }
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        translate: 0 24px;
+    }
+
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+@keyframes shapeReveal {
+    from {
+        opacity: 0;
+        scale: 0.88;
+    }
+
+    to {
+        opacity: 1;
+        scale: 1;
+    }
+}
+
+@media (max-width: 768px) {
+    .hero {
+        --spike: 24px;
+        padding: 82px 20px 92px;
+    }
+
+    .title {
+        font-size: clamp(2.15rem, 9vw, 3.3rem);
+    }
+
+    .description {
+        font-size: 0.94rem;
+    }
+
+    .backgroundShape {
+        width: 96vw;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero {
+        --spike: 18px;
+        padding: 68px 16px 80px;
+    }
+
+    .eyebrow {
+        font-size: 0.7rem;
+        margin-bottom: 18px;
+    }
+
+    .scrollLink {
+        margin-top: 26px;
+        padding: 0 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .backgroundShape,
+    .eyebrow,
+    .title,
+    .title span,
+    .description,
+    .scrollLink {
+        animation: none;
+    }
+
+    .scrollLink,
+    .scrollLink svg {
+        transition: none;
+    }
+}

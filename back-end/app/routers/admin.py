@@ -1,11 +1,13 @@
+from datetime import timedelta
+
 from fastapi import APIRouter, HTTPException, Query
 from sqlalchemy import func, select
 
 from app.core.deps import DB, AdminUser, SuperAdminUser
 from app.core.security import hash_password
-from app.models import (Complaint, ComplaintStatus, ContactMessage, Order, OrderStatus, Review,
-                        Role, User)
-from app.schemas import ActiveUpdate, AdminCreateIn, Page, RoleUpdate, StatsOut, UserOut
+from app.models import (Complaint, ComplaintStatus, ContactMessage, Order, OrderItem, OrderStatus, Review,
+                        Role, User, utcnow)
+from app.schemas import ActiveUpdate, AdminCreateIn, Page, OverviewOut, RoleUpdate, StatsOut, UserOut
 
 router = APIRouter(prefix="/admin", tags=["Admin & Super Admin"])
 
@@ -26,6 +28,35 @@ def stats(db: DB, _: AdminUser):
         unread_messages=count(select(func.count()).select_from(ContactMessage).where(
             ContactMessage.is_read.is_(False))),
         pending_reviews=count(select(func.count()).select_from(Review).where(Review.is_approved.is_(False))),
+    )
+
+
+@router.get("/overview", response_model=OverviewOut, summary="Overview charts (super admin)")
+def overview(db: DB, _: SuperAdminUser):
+    today = utcnow().date()
+    days = {today - timedelta(days=i): {"orders": 0, "revenue": 0.0} for i in range(6, -1, -1)}
+    rows = db.execute(select(Order.created_at, Order.status, Order.total).where(
+        Order.created_at >= min(days))).all()
+    for created_at, status, total in rows:
+        day = days.get(created_at.date())
+        if day is None or status == OrderStatus.cancelled:
+            continue
+        day["orders"] += 1
+        if status == OrderStatus.delivered:
+            day["revenue"] += float(total)
+
+    statuses = dict(db.execute(select(Order.status, func.count()).group_by(Order.status)).all())
+    quantity = func.sum(OrderItem.quantity)
+    top = db.execute(
+        select(OrderItem.product_name, quantity).join(Order, Order.id == OrderItem.order_id)
+        .where(Order.status != OrderStatus.cancelled)
+        .group_by(OrderItem.product_name).order_by(quantity.desc()).limit(5)).all()
+
+    return dict(
+        days=[dict(date=d, **v) for d, v in days.items()],
+        statuses={s.value: statuses.get(s, 0) for s in OrderStatus},
+        top_items=[dict(name=name, quantity=q) for name, q in top],
+        admins=db.scalar(select(func.count()).select_from(User).where(User.role == Role.admin)) or 0,
     )
 
 

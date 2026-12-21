@@ -464,3 +464,24 @@ class StatsOut(BaseModel):
     open_complaints: int
     unread_messages: int
     pending_reviews: int
+
+
+Day = date
+
+
+class DayStat(BaseModel):
+    date: Day
+    orders: int
+    revenue: float
+
+
+class TopItem(BaseModel):
+    name: str
+    quantity: int
+
+
+class OverviewOut(BaseModel):
+    days: list[DayStat]
+    statuses: dict[str, int]
+    top_items: list[TopItem]
+    admins: int

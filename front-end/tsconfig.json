@@ -34,8 +34,7 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
-    "**/*.mts",
-    "src/context/Cart/CartProvider.tsء"
+    "**/*.mts"
   ],
   "exclude": [
     "node_modules"

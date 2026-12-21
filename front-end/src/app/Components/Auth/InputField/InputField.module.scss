@@ -1,0 +1,105 @@
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+
+    label {
+        color: #14110f;
+        font-size: 0.86rem;
+        font-weight: 700;
+    }
+}
+
+.fullWidth {
+    grid-column: 1 / -1;
+}
+
+.inputWrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+
+    input {
+        width: 100%;
+        min-height: 48px;
+        padding: 13px 16px;
+        border: 1px solid #e6dccd;
+        border-radius: 12px;
+        outline: none;
+        background: #fffaf2;
+        color: #14110f;
+        font: inherit;
+        font-size: 0.94rem;
+        transition:
+            border-color 0.25s ease,
+            background-color 0.25s ease,
+            box-shadow 0.25s ease;
+
+        &::placeholder {
+            color: #9e9182;
+        }
+
+        &:hover {
+            border-color: #d6c3a8;
+        }
+
+        &:focus {
+            border-color: #d97706;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(251, 176, 77, 0.24);
+        }
+    }
+
+    button {
+        position: absolute;
+        inset-inline-end: 12px;
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        padding: 0;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: #8a7e70;
+        cursor: pointer;
+        transition:
+            color 0.2s ease,
+            background-color 0.2s ease;
+
+        &:hover {
+            color: #d97706;
+            background: rgba(251, 176, 77, 0.14);
+        }
+    }
+}
+
+.withToggle {
+    padding-inline-end: 50px;
+}
+
+:global(html[dir="rtl"]) .inputWrapper input[dir="ltr"] {
+    text-align: right;
+}
+
+@media (max-width: 600px) {
+    .fullWidth {
+        grid-column: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .inputWrapper input,
+    .inputWrapper button {
+        transition: none;
+    }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+    .inputWrapper input,
+    .inputWrapper button {
+        transition: none;
+    }
+}

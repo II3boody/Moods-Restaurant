@@ -1,0 +1,42 @@
+import api from "@/lib/axios";
+
+export type OrderStatus =
+    | "pending" | "confirmed" | "preparing"
+    | "out_for_delivery" | "delivered" | "cancelled";
+
+export type AdminStats = {
+    customers: number;
+    orders: number;
+    pending_orders: number;
+    revenue: number;
+    open_complaints: number;
+    unread_messages: number;
+    pending_reviews: number;
+};
+
+export type AdminOverview = {
+    days: { date: string; orders: number; revenue: number }[];
+    statuses: Record<OrderStatus, number>;
+    top_items: { name: string; quantity: number }[];
+    admins: number;
+};
+
+export type RecentOrder = {
+    id: number;
+    status: OrderStatus;
+    total: number;
+    phone: string;
+    created_at: string;
+};
+
+export async function getOverviewData(accessToken: string) {
+    const config = { headers: { Authorization: `Bearer ${accessToken}` } };
+
+    const [stats, overview, orders] = await Promise.all([
+        api.get<AdminStats>("/admin/stats", config),
+        api.get<AdminOverview>("/admin/overview", config),
+        api.get<{ items: RecentOrder[] }>("/orders?size=6", config),
+    ]);
+
+    return { stats: stats.data, overview: overview.data, orders: orders.data.items };
+}

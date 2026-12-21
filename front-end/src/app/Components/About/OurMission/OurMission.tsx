@@ -15,7 +15,10 @@ export default function OurMission({ about, locale }: OurMissionProps) {
     const t = useTranslations("About.OurMission");
     const isArabic = locale === "ar";
 
-    const { sectionRef, isVisible } = useScrollReveal();
+    const { sectionRef, isVisible } = useScrollReveal({
+        once: true,
+        threshold: 0.14,
+    });
     const revealClass = isVisible ? styles.visible : "";
 
     const rawMission = isArabic

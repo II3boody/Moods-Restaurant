@@ -136,7 +136,14 @@ export default function Offers({ offers, locale }: OffersProps) {
                                                 {t("cardEyebrow")}
                                             </span>
 
-                                            <h3>{name}</h3>
+                                            <h3>
+                                                <Link
+                                                    href={`/offers/${offer.id}`}
+                                                    className={styles.cardLink}
+                                                >
+                                                    {name}
+                                                </Link>
+                                            </h3>
                                         </div>
 
                                         <span className={styles.cardNumber}>

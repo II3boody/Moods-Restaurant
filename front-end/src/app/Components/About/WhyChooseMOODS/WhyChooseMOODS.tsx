@@ -20,7 +20,10 @@ export default function WhyChooseMOODS({ locale }: WhyChooseMOODSProps) {
     const t = useTranslations("About.WhyChooseMOODS");
     const isArabic = locale === "ar";
 
-    const { sectionRef, isVisible } = useScrollReveal();
+    const { sectionRef, isVisible } = useScrollReveal({
+        once: true,
+        threshold: 0.12,
+    });
     const revealClass = isVisible ? styles.visible : "";
 
     return (
@@ -50,9 +53,7 @@ export default function WhyChooseMOODS({ locale }: WhyChooseMOODSProps) {
                                 className={`${styles.card} ${styles.reveal} ${revealClass}`}
                                 style={
                                     {
-                                        transitionDelay: isVisible
-                                            ? `${index * 110}ms`
-                                            : "0ms",
+                                        "--reveal-delay": `${100 + index * 100}ms`,
                                     } as CSSProperties
                                 }
                             >

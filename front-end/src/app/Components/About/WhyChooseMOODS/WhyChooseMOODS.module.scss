@@ -1,3 +1,5 @@
+$ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+
 .section {
     position: relative;
     padding: 96px 24px 104px;
@@ -56,7 +58,18 @@
         height: 2px;
         border-radius: 10px;
         background: #d97706;
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 0.6s $ease-out-expo 140ms;
     }
+}
+
+.section[dir="rtl"] .eyebrow::before {
+    transform-origin: right center;
+}
+
+.header.visible .eyebrow::before {
+    transform: scaleX(1);
 }
 
 .headerNote {
@@ -104,29 +117,32 @@
     border-radius: 24px;
     box-shadow: 0 18px 42px rgba(20, 17, 15, 0.12);
     transition:
-        border-color 0.4s ease,
-        box-shadow 0.4s ease,
-        transform 0.4s ease;
+        opacity 0.72s $ease-out-expo var(--reveal-delay, 0ms),
+        translate 0.72s $ease-out-expo var(--reveal-delay, 0ms),
+        border-color 0.35s ease,
+        box-shadow 0.35s $ease-out-expo,
+        transform 0.35s $ease-out-expo;
 
     &:hover {
         transform: translateY(-6px);
         border-color: rgba(251, 176, 77, 0.6);
-        box-shadow: 0 24px 55px rgba(20, 17, 15, 0.2);
+        box-shadow: 0 26px 56px rgba(20, 17, 15, 0.22);
 
         .iconBadge {
-            transform: rotate(12deg) scale(1.06);
+            transform: rotate(10deg) scale(1.06);
             background: #fbb04d;
             color: #14110f;
             border-color: #fbb04d;
         }
 
         .cardDecoration {
-            transform: scale(1.3);
+            scale: 1.28;
             opacity: 0.85;
         }
 
         .number {
             color: rgba(251, 176, 77, 0.2);
+            transform: translateY(-4px);
         }
     }
 }
@@ -140,7 +156,9 @@
     font-size: 96px;
     font-weight: 800;
     line-height: 1;
-    transition: color 0.4s ease;
+    transition:
+        color 0.38s ease,
+        transform 0.42s $ease-out-expo;
 }
 
 .cardLabel {
@@ -187,7 +205,11 @@
     border-radius: 50%;
     background: rgba(251, 176, 77, 0.08);
     color: #fbb04d;
-    transition: all 0.35s ease;
+    transition:
+        transform 0.35s $ease-out-expo,
+        background-color 0.3s ease,
+        color 0.3s ease,
+        border-color 0.3s ease;
 }
 
 .cardDecoration {
@@ -200,7 +222,9 @@
     border-radius: 50%;
     background: radial-gradient(circle, rgba(217, 119, 6, 0.24), transparent 70%);
     opacity: 0.5;
-    transition: all 0.6s ease;
+    transition:
+        scale 0.55s $ease-out-expo,
+        opacity 0.5s ease;
     animation: floatDecoration 7s ease-in-out infinite;
 }
 
@@ -219,16 +243,20 @@
 
 .reveal {
     opacity: 0;
-    translate: 0 32px;
-    transition:
-        opacity 0.75s cubic-bezier(0.2, 0.7, 0.2, 1),
-        translate 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
+    translate: 0 28px;
     will-change: opacity, translate;
+}
+
+.header.reveal {
+    transition:
+        opacity 0.72s $ease-out-expo,
+        translate 0.72s $ease-out-expo;
 }
 
 .reveal.visible {
     opacity: 1;
     translate: 0 0;
+    will-change: auto;
 }
 
 @media (max-width: 960px) {
@@ -242,7 +270,9 @@
 }
 
 @media (max-width: 768px) {
-    .section {
+    $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+
+.section {
         padding: 76px 18px 84px;
     }
 
@@ -285,6 +315,11 @@
         translate: none;
         transition: none;
         will-change: auto;
+    }
+
+    .eyebrow::before {
+        transform: none;
+        transition: none;
     }
 
     .cardDecoration {

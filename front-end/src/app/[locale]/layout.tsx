@@ -19,6 +19,7 @@ import Navbar from "../Components/Navbar/Navbar";
 import Footer from "../Components/Footer/Footer";
 import CartProvider from "@/context/Cart/CartProvider";
 import AuthProvider from "@/context/Auth/AuthProvider";
+import AppShell from "../Components/AppShell/AppShell";
 
 const plusJakarta = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta",
@@ -68,13 +69,13 @@ export default async function RootLayout({
       data-scroll-behavior="smooth"
       className={`${plusJakarta.variable} ${ibmPlexArabic.variable} min-h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <AuthProvider>
             <CartProvider>
-              <Navbar />
-              <div className="min-h-screen">{children}</div>
-              <Footer />
+              <AppShell>
+                {children}
+              </AppShell>
             </CartProvider>
           </AuthProvider>
         </NextIntlClientProvider>
