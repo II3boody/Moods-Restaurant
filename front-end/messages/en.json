@@ -146,7 +146,9 @@
         "loginToAdd": "Log in to add to cart",
         "addFailed": "That didn't work. Try again.",
         "cashOnDelivery": "Cash on delivery",
-        "editAnytime": "Adjust or remove it from your cart anytime"
+        "editAnytime": "Adjust or remove it from your cart anytime",
+        "inYourCart": "In your cart",
+        "removeFromCart": "Remove"
     },
     "Cart": {
         "eyebrow": "MOODS CART",
@@ -163,6 +165,12 @@
         "remove": "Remove",
         "clearCart": "Clear cart",
         "clearConfirm": "Sure? Tap again to clear",
+        "clearing": "Clearing...",
+        "deliveryFee": "Delivery fee",
+        "freeDelivery": "Free",
+        "successEmail": "We emailed your order details to you, and the restaurant got a copy too.",
+        "addressTooShort": "Please write a fuller delivery address (street and area), so we can find you.",
+        "phoneTooShort": "Please write a valid mobile number.",
         "offerBadge": "Offer",
         "perPiece": "each",
         "subtotal": "Subtotal",
@@ -354,7 +362,10 @@
             "submit": "Send Message",
             "sending": "Sending...",
             "successMessage": "Your message has been sent successfully! We'll get back to you soon.",
-            "errorMessage": "Something went wrong while sending your message. Please try again."
+            "errorMessage": "Something went wrong while sending your message. Please try again.",
+            "nameTooShort": "Please write your name (at least 2 characters).",
+            "subjectTooShort": "Please write a subject (at least 3 characters).",
+            "messageTooShort": "Your message is too short. Please write at least 10 characters so we can help."
         },
         "Map": {
             "locationLabel": "FIND US",
@@ -434,6 +445,8 @@
             "superAdmin": "Super Admin",
             "logout": "Logout",
             "switchLanguage": "Switch to Arabic",
+        "openMenu": "Open menu",
+        "closeMenu": "Close menu",
             "nav": {
                 "overview": "Overview",
                 "orders": "Orders",

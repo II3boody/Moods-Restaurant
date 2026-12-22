@@ -13,6 +13,7 @@ export type AdminOrder = {
     notes: string | null;
     subtotal: number;
     discount: number;
+    delivery_fee: number;
     total: number;
     created_at: string;
     items: { product_name: string; unit_price: number; quantity: number }[];

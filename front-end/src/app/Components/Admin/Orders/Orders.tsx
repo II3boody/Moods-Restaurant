@@ -234,6 +234,14 @@ export default function Orders() {
                                                                     <span>−{money(order.discount)}</span>
                                                                 </p>
                                                             )}
+                                                            <p className="mt-2 flex justify-between border-t border-[#EEE3D4] pt-2">
+                                                                <span>Delivery fee</span>
+                                                                <span>{money(order.delivery_fee ?? 0)}</span>
+                                                            </p>
+                                                            <p className="mt-2 flex justify-between font-extrabold">
+                                                                <span>Total</span>
+                                                                <span>{money(order.total)}</span>
+                                                            </p>
                                                         </div>
 
                                                         <div className="space-y-3">

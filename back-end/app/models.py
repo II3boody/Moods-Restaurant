@@ -206,6 +206,7 @@ class Order(Base):
     notes: Mapped[str | None] = mapped_column(Text)
     subtotal: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     discount: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=0)
+    delivery_fee: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=0)
     total: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
@@ -293,3 +294,12 @@ class SiteContent(Base):
 
     key: Mapped[str] = mapped_column(String(50), primary_key=True)
     value: Mapped[str] = mapped_column(Text)
+
+
+class SiteSetting(Base):
+    """إعدادات المطعم اللي الأدمن بيعدلها من الداشبورد (سعر التوصيل، إيميل الطلبات...)."""
+    __tablename__ = "site_settings"
+
+    key: Mapped[str] = mapped_column(String(60), primary_key=True)
+    value: Mapped[str] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)

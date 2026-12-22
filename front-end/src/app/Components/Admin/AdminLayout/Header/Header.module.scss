@@ -1,134 +1,113 @@
 .header {
-    min-height: 100px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    min-height: 64px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
-    padding: 20px 35px;
-    background: #fffaF2;
+    gap: 16px;
+    padding: 10px 28px;
+    background: rgb(255 250 242 / 0.88);
+    box-shadow: 0 1px 0 rgb(238 227 212 / 0.7), 0 10px 30px rgb(20 17 15 / 0.04);
+    backdrop-filter: blur(8px);
     border-bottom: 1px solid #eee3d4;
 }
 
 .pageInfo {
     display: flex;
-    flex-direction: column;
-    gap: 7px;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
 
-    >span {
+    span {
+        display: block;
         color: #d97706;
-        font-size: 11px;
+        font-size: 10px;
         font-weight: 800;
-        letter-spacing: 1.5px;
+        letter-spacing: 1.4px;
     }
 
     h1 {
         color: #14110f;
-        font-size: 25px;
+        font-size: 20px;
         font-weight: 800;
+        line-height: 1.2;
+        white-space: nowrap;
     }
+}
+
+.menuButton {
+    display: none;
 }
 
 .headerActions {
     display: flex;
     align-items: center;
-    gap: 20px;
-
-    >button {
-        width: 43px;
-        height: 43px;
-        display: grid;
-        place-items: center;
-        border: 1px solid #eadfce;
-        border-radius: 10px;
-        background: #fff;
-        color: #6b6258;
-        cursor: pointer;
-        transition: 0.25s ease;
-
-        &:hover {
-            background: #fbb04d;
-            color: #14110f;
-            border-color: #fbb04d;
-        }
-    }
+    gap: 10px;
+    flex-shrink: 0;
 }
 
-.userInfo {
-    display: flex;
+/* The one clear way back to the storefront: flame pill, ink text,
+   same language as the site's main buttons. */
+.backToSite {
+    display: inline-flex;
     align-items: center;
-    gap: 12px;
-
-    >div:last-child {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-    }
-
-    strong {
-        color: #14110f;
-        font-size: 13px;
-        font-weight: 800;
-    }
-
-    span {
-        color: #8a7e70;
-        font-size: 11px;
-    }
-}
-
-.avatar {
-    width: 43px;
-    height: 43px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border: 0;
+    border-radius: 999px;
     background: #fbb04d;
     color: #14110f;
-    font-size: 17px;
+    font-size: 13.5px;
     font-weight: 800;
+    text-decoration: none;
+    box-shadow: 0 6px 16px rgb(217 119 6 / 0.25);
+    transition: 0.2s ease;
+
+    &:hover {
+        background: #d97706;
+        color: #fff;
+        transform: translateY(-1px);
+    }
+
+    &:active {
+        transform: scale(0.98);
+    }
+}
+
+@media (max-width: 900px) {
+    .header {
+        padding: 10px 16px;
+    }
+
+    .menuButton {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
+        border: 1px solid #eadfce;
+        border-radius: 999px;
+        background: #fff;
+        color: #14110f;
+        cursor: pointer;
+    }
 }
 
 @media (max-width: 600px) {
-    .header {
-        min-height: 85px;
-        padding: 16px 20px;
+    .pageInfo span {
+        display: none;
     }
 
     .pageInfo h1 {
-        font-size: 19px;
+        font-size: 18px;
     }
 
-    .userInfo {
-        >div:last-child {
-            display: none;
-        }
-    }
 
-    .headerActions {
-        gap: 10px;
-    }
 }
 
-.header[dir="rtl"] .pageInfo > span {
+.header[dir="rtl"] .pageInfo span {
     letter-spacing: 0;
-}
-.backToSite {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 43px;
-    padding: 0 14px;
-    border: 1px solid #eadfce;
-    border-radius: 10px;
-    background: #fff;
-    color: #6b6258;
-    font-size: 13px;
-    font-weight: 700;
-
-    &:hover { background: #fbb04d; color: #14110f; }
-}
-
-@media (max-width: 768px) {
-    .backToSite span { display: none; }
-    .backToSite { min-width: 43px; justify-content: center; padding: 0; }
 }

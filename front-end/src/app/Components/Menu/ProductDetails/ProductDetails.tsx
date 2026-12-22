@@ -12,6 +12,7 @@ import {
     Loader2,
     ShoppingBag,
     SlidersHorizontal,
+    Trash2,
     Sparkles,
     UserRound,
     UtensilsCrossed,
@@ -38,7 +39,7 @@ export default function ProductDetails({ product, locale }: ProductDetailsProps)
     const isArabic = locale === "ar";
     const router = useRouter();
     const { isAuthenticated, isLoading: authLoading } = useAuth();
-    const { addToCart, cartItems } = useCart();
+    const { addToCart, cartItems, updateQuantity, removeFromCart } = useCart();
 
     const [quantity, setQuantity] = useState(1);
     const [adding, setAdding] = useState(false);
@@ -76,8 +77,9 @@ export default function ProductDetails({ product, locale }: ProductDetailsProps)
         }
     }
 
-    const inCartQuantity =
-        cartItems.find((item) => item.product?.id === product.id)?.quantity ?? 0;
+    const cartItem = cartItems.find((item) => item.product?.id === product.id);
+    const inCartQuantity = cartItem?.quantity ?? 0;
+    const inCart = inCartQuantity > 0;
     const remaining = Math.max(0, MAX_QUANTITY - inCartQuantity);
     const maxReached = isAuthenticated && remaining === 0;
     const total = product.price * quantity;
@@ -93,6 +95,26 @@ export default function ProductDetails({ product, locale }: ProductDetailsProps)
         } else {
             router.push("/menu");
         }
+    };
+
+    // Already in the cart: the stepper edits the cart itself, so going
+    // down to zero removes the item right here — no trip to the cart page.
+    const changeCartQuantity = (next: number) => {
+        if (!cartItem) return;
+        setAdded(false);
+        setFailed(false);
+        const action =
+            next < 1
+                ? removeFromCart(cartItem.id)
+                : updateQuantity(cartItem.id, Math.min(next, MAX_QUANTITY));
+        action.catch(() => setFailed(true));
+    };
+
+    const removeFromCartHere = () => {
+        if (!cartItem) return;
+        setAdded(false);
+        setFailed(false);
+        removeFromCart(cartItem.id).catch(() => setFailed(true));
     };
 
     const changeQuantity = (next: number) => {
@@ -210,6 +232,14 @@ export default function ProductDetails({ product, locale }: ProductDetailsProps)
                                         count: formatNumber(inCartQuantity, isArabic),
                                     })}
                                 </span>
+                                <button
+                                    type="button"
+                                    onClick={removeFromCartHere}
+                                    className={styles.inCartRemove}
+                                >
+                                    <Trash2 size={15} />
+                                    {t("removeFromCart")}
+                                </button>
                                 <Link href="/cart" className={styles.inCartLink}>
                                     {t("viewCart")}
                                     <ForwardArrow size={15} />
@@ -220,24 +250,60 @@ export default function ProductDetails({ product, locale }: ProductDetailsProps)
                         <div className={styles.actions}>
                             <div className={styles.quantityField}>
                                 <span className={styles.quantityLabel}>
-                                    {t("quantity")}
+                                    {inCart ? t("inYourCart") : t("quantity")}
                                 </span>
-                                <QuantityStepper
-                                    value={quantity}
-                                    onDecrease={() => changeQuantity(quantity - 1)}
-                                    onIncrease={() => changeQuantity(quantity + 1)}
-                                    decreaseLabel={t("decreaseQuantity")}
-                                    increaseLabel={t("increaseQuantity")}
-                                    isArabic={isArabic}
-                                    variant="flame"
-                                    size="lg"
-                                    decreaseDisabled={quantity <= 1 || adding}
-                                    increaseDisabled={
-                                        adding || maxReached || quantity >= remaining
-                                    }
-                                />
+                                {inCart ? (
+                                    <QuantityStepper
+                                        value={inCartQuantity}
+                                        onDecrease={() =>
+                                            changeCartQuantity(inCartQuantity - 1)
+                                        }
+                                        onIncrease={() =>
+                                            changeCartQuantity(inCartQuantity + 1)
+                                        }
+                                        decreaseLabel={t("decreaseQuantity")}
+                                        increaseLabel={t("increaseQuantity")}
+                                        removeLabel={t("removeFromCart")}
+                                        isArabic={isArabic}
+                                        variant="flame"
+                                        size="lg"
+                                        increaseDisabled={maxReached}
+                                    />
+                                ) : (
+                                    <QuantityStepper
+                                        value={quantity}
+                                        onDecrease={() => changeQuantity(quantity - 1)}
+                                        onIncrease={() => changeQuantity(quantity + 1)}
+                                        decreaseLabel={t("decreaseQuantity")}
+                                        increaseLabel={t("increaseQuantity")}
+                                        isArabic={isArabic}
+                                        variant="flame"
+                                        size="lg"
+                                        decreaseDisabled={quantity <= 1 || adding}
+                                        increaseDisabled={
+                                            adding || maxReached || quantity >= remaining
+                                        }
+                                    />
+                                )}
                             </div>
 
+                            {inCart && !added ? (
+                                <Link
+                                    href="/cart"
+                                    className={`${styles.addToCartButton} ${styles.viewCartButton}`}
+                                >
+                                    <span className={styles.addToCartLabel}>
+                                        <ShoppingBag size={20} />
+                                        {t("viewCart")}
+                                    </span>
+                                    <em className={styles.addToCartTotal}>
+                                        {formatMoney(
+                                            product.price * inCartQuantity,
+                                            isArabic
+                                        )}
+                                    </em>
+                                </Link>
+                            ) : (
                             <button
                                 type="button"
                                 className={`${styles.addToCartButton} ${added ? styles.added : ""}`}
@@ -268,6 +334,7 @@ export default function ProductDetails({ product, locale }: ProductDetailsProps)
                                     </em>
                                 )}
                             </button>
+                            )}
                         </div>
 
                         {maxReached && (

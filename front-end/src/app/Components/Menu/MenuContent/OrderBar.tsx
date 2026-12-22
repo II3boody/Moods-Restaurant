@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, ArrowRight, ChevronDown, ShoppingBag, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, Loader2, ShoppingBag, Trash2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import useCart from "@/context/Cart/useCart";
 import type { CartItem } from "@/context/Cart/CartContext";
@@ -25,6 +25,7 @@ export default function OrderBar({ isArabic }: { isArabic: boolean }) {
     const [open, setOpen] = useState(false);
     const [failed, setFailed] = useState(false);
     const [confirmClear, setConfirmClear] = useState(false);
+    const [clearing, setClearing] = useState(false);
     const clearTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     useEffect(() => {
@@ -51,6 +52,7 @@ export default function OrderBar({ isArabic }: { isArabic: boolean }) {
     };
 
     const handleClear = () => {
+        if (clearing) return;
         if (!confirmClear) {
             setConfirmClear(true);
             if (clearTimerRef.current) clearTimeout(clearTimerRef.current);
@@ -58,7 +60,11 @@ export default function OrderBar({ isArabic }: { isArabic: boolean }) {
             return;
         }
         setConfirmClear(false);
-        run(() => clearCart());
+        setClearing(true);
+        setFailed(false);
+        clearCart()
+            .catch(() => setFailed(true))
+            .finally(() => setClearing(false));
     };
 
     return (
@@ -91,6 +97,8 @@ export default function OrderBar({ isArabic }: { isArabic: boolean }) {
                             <button
                                 type="button"
                                 onClick={handleClear}
+                                disabled={clearing}
+                                aria-busy={clearing}
                                 tabIndex={open ? 0 : -1}
                                 className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 text-xs font-bold transition ${
                                     confirmClear
@@ -98,8 +106,16 @@ export default function OrderBar({ isArabic }: { isArabic: boolean }) {
                                         : "text-white/60 hover:bg-white/10 hover:text-white"
                                 }`}
                             >
-                                <Trash2 size={14} />
-                                {confirmClear ? t("clearConfirm") : t("clearCart")}
+                                {clearing ? (
+                                    <Loader2 size={14} className="animate-spin" />
+                                ) : (
+                                    <Trash2 size={14} />
+                                )}
+                                {clearing
+                                    ? t("clearing")
+                                    : confirmClear
+                                      ? t("clearConfirm")
+                                      : t("clearCart")}
                             </button>
                         </div>
 
@@ -148,7 +164,8 @@ export default function OrderBar({ isArabic }: { isArabic: boolean }) {
                                             isArabic={isArabic}
                                             variant="dark"
                                             size="sm"
-                                            increaseDisabled={item.quantity >= MAX_QUANTITY}
+                                            disabled={clearing}
+                                    increaseDisabled={item.quantity >= MAX_QUANTITY}
                                         />
 
                                         <span className="w-[74px] shrink-0 text-end text-sm font-extrabold tabular-nums text-flame">

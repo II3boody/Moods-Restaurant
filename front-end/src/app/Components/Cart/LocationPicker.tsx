@@ -62,13 +62,23 @@ function formatGeocodedAddress(data: {
 }): string | null {
     const a = data.address ?? {};
     const parts = [
-        a.road,
-        a.neighbourhood || a.suburb || a.quarter,
-        a.city || a.town || a.village || a.county,
+        a.road || a.pedestrian || a.footway,
+        a.neighbourhood || a.suburb || a.quarter || a.city_district,
+        a.city || a.town || a.village || a.municipality || a.county,
         a.state,
     ].filter((part, index, list) => part && list.indexOf(part) === index);
-    if (parts.length) return parts.join("، ");
-    return data.display_name?.split(",").slice(0, 4).join("، ").trim() || null;
+    const joined = parts.join("، ");
+    // In areas OpenStreetMap knows poorly this can shrink to just the city
+    // name ("Qena"), which is useless as a delivery address and too short
+    // for the API. Fall back to the fuller display name in that case.
+    if (parts.length >= 2 && joined.length >= 5) return joined;
+    const fallback = data.display_name
+        ?.split(",")
+        .map((part) => part.trim())
+        .filter((part, index, list) => part && list.indexOf(part) === index)
+        .slice(0, 5)
+        .join("، ");
+    return fallback && fallback.length > joined.length ? fallback : joined || null;
 }
 
 export default function LocationPicker({
@@ -99,6 +109,8 @@ export default function LocationPicker({
 
     const reverseGeocode = useCallback(
         async (location: PickedLocation): Promise<string | null> => {
+            const lang = isArabic ? "ar" : "en";
+            // First choice: Nominatim (OpenStreetMap's own geocoder).
             try {
                 const params = new URLSearchParams({
                     format: "jsonv2",
@@ -106,13 +118,44 @@ export default function LocationPicker({
                     lon: String(location.lng),
                     zoom: "18",
                     addressdetails: "1",
-                    "accept-language": isArabic ? "ar" : "en",
+                    "accept-language": lang,
                 });
                 const response = await fetch(
                     `https://nominatim.openstreetmap.org/reverse?${params}`
                 );
+                if (response.ok) {
+                    const address = formatGeocodedAddress(await response.json());
+                    if (address && address.length >= 8) return address;
+                }
+            } catch {
+                // Fall through to the backup below.
+            }
+            // Backup: Photon (also OpenStreetMap data). Nominatim can refuse
+            // browser requests (rate limits / referer policy), which used to
+            // leave the address box empty even though a pin was picked.
+            try {
+                const params = new URLSearchParams({
+                    lat: String(location.lat),
+                    lon: String(location.lng),
+                    lang,
+                });
+                const response = await fetch(
+                    `https://photon.komoot.io/reverse?${params}`
+                );
                 if (!response.ok) return null;
-                return formatGeocodedAddress(await response.json());
+                const data = await response.json();
+                const props = data?.features?.[0]?.properties ?? {};
+                const parts = [
+                    props.street || props.name,
+                    props.district || props.locality,
+                    props.city || props.county,
+                    props.state,
+                    props.country,
+                ].filter(
+                    (part, index, list) =>
+                        part && list.indexOf(part) === index
+                );
+                return parts.length ? parts.join(isArabic ? "، " : ", ") : null;
             } catch {
                 return null;
             }
@@ -229,7 +272,50 @@ export default function LocationPicker({
                 const response = await fetch(
                     `https://nominatim.openstreetmap.org/search?${params}`
                 );
-                setResults(response.ok ? await response.json() : []);
+                let found: SearchResult[] = response.ok
+                    ? await response.json()
+                    : [];
+                if (!found.length) {
+                    // Same backup as reverse geocoding: Photon search,
+                    // biased toward Qena so local streets come first.
+                    const photonParams = new URLSearchParams({
+                        q: trimmed,
+                        limit: "5",
+                        lat: String(DEFAULT_CENTER.lat),
+                        lon: String(DEFAULT_CENTER.lng),
+                        lang: isArabic ? "ar" : "en",
+                    });
+                    const photon = await fetch(
+                        `https://photon.komoot.io/api/?${photonParams}`
+                    );
+                    if (photon.ok) {
+                        const data = await photon.json();
+                        found = (data?.features ?? [])
+                            .filter(
+                                (f: { properties?: { countrycode?: string } }) =>
+                                    !f.properties?.countrycode ||
+                                    f.properties.countrycode === "EG"
+                            )
+                            .map(
+                                (f: {
+                                    properties: Record<string, string>;
+                                    geometry: { coordinates: [number, number] };
+                                }) => ({
+                                    display_name: [
+                                        f.properties.name || f.properties.street,
+                                        f.properties.district,
+                                        f.properties.city,
+                                        f.properties.state,
+                                    ]
+                                        .filter(Boolean)
+                                        .join(", "),
+                                    lat: String(f.geometry.coordinates[1]),
+                                    lon: String(f.geometry.coordinates[0]),
+                                })
+                            );
+                    }
+                }
+                setResults(found);
             } catch {
                 setResults([]);
             } finally {

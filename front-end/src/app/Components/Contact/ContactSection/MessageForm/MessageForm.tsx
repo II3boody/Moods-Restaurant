@@ -42,6 +42,22 @@ export default function MessageForm({ isArabic, isVisible }: MessageFormProps) {
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        if (isSubmitting) return;
+
+        // Same minimums the API enforces, checked here so the customer
+        // gets a clear message instead of a generic failure (422).
+        if (formData.name.trim().length < 2) {
+            setErrorMessage(t("nameTooShort"));
+            return;
+        }
+        if (formData.subject.trim().length < 3) {
+            setErrorMessage(t("subjectTooShort"));
+            return;
+        }
+        if (formData.message.trim().length < 10) {
+            setErrorMessage(t("messageTooShort"));
+            return;
+        }
 
         setIsSubmitting(true);
         setSuccessMessage("");
@@ -90,6 +106,8 @@ export default function MessageForm({ isArabic, isVisible }: MessageFormProps) {
                             onChange={handleChange}
                             placeholder={t("namePlaceholder")}
                             required
+                            minLength={2}
+                            maxLength={120}
                         />
                     </div>
 
@@ -130,6 +148,8 @@ export default function MessageForm({ isArabic, isVisible }: MessageFormProps) {
                             onChange={handleChange}
                             placeholder={t("subjectPlaceholder")}
                             required
+                            minLength={3}
+                            maxLength={200}
                         />
                     </div>
 
@@ -143,6 +163,7 @@ export default function MessageForm({ isArabic, isVisible }: MessageFormProps) {
                             placeholder={t("messagePlaceholder")}
                             rows={5}
                             required
+                            minLength={10}
                         />
                     </div>
                 </div>

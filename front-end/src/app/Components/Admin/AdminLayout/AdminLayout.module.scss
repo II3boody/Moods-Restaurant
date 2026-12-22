@@ -1,7 +1,10 @@
 .adminLayout {
     display: flex;
     min-height: 100vh;
-    background: #f7eee0;
+    background:
+        radial-gradient(circle at 85% -10%, rgb(251 176 77 / 0.22), transparent 34%),
+        radial-gradient(circle at 0% 110%, rgb(217 119 6 / 0.12), transparent 36%),
+        #f7eee0;
 }
 
 .mainWrapper {
@@ -13,11 +16,35 @@
 
 .mainContent {
     flex: 1;
-    padding: 35px;
+    width: 100%;
+    max-width: 1320px;
+    margin-inline: auto;
+    padding: 24px 28px 40px;
 }
 
-@media (max-width: 768px) {
+.overlay {
+    display: none;
+}
+
+@media (max-width: 900px) {
     .mainContent {
-        padding: 22px 18px;
+        padding: 18px 16px 32px;
+    }
+
+    .overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 55;
+        display: block;
+        border: 0;
+        background: rgb(20 17 15 / 0.45);
+        color: #fffaf2;
+        cursor: pointer;
+
+        svg {
+            position: absolute;
+            top: 18px;
+            inset-inline-end: 18px;
+        }
     }
 }

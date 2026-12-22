@@ -40,6 +40,7 @@ export default function CartProvider({ children }: CartProviderProps) {
     const authSessionRef = useRef(0);
     const previousUserIdRef = useRef(user?.id ?? null);
     const mutationQueueRef = useRef<Promise<void>>(Promise.resolve());
+    const clearPromiseRef = useRef<Promise<void> | null>(null);
 
     const serverRef = useRef<CartData | null>(null);
     const pendingRef = useRef(0);
@@ -201,9 +202,17 @@ export default function CartProvider({ children }: CartProviderProps) {
     }, [runCartMutation]);
 
     const clearCart = useCallback(() => {
-        return runCartMutation((accessToken) =>
-            clearCartItems(accessToken)
-        );
+        // One clear at a time: extra taps while it is in flight are ignored,
+        // and the screen empties right away instead of waiting on the server.
+        if (clearPromiseRef.current) return clearPromiseRef.current;
+        const task = runCartMutation(
+            (accessToken) => clearCartItems(accessToken),
+            () => []
+        ).finally(() => {
+            clearPromiseRef.current = null;
+        });
+        clearPromiseRef.current = task;
+        return task;
     }, [runCartMutation]);
 
     useEffect(() => {

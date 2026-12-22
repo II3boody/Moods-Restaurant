@@ -1,86 +1,435 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import {
+    Check,
+    KeyRound,
+    Loader2,
+    MonitorSmartphone,
+    Store,
+    UserRound,
+} from "lucide-react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import useAuth from "@/context/Auth/useAuth";
+import useAuthed from "@/hooks/useAuthed";
+import api from "@/lib/axios";
+import { apiError } from "@/services/catalog";
+import { getSiteSettings, updateSiteSettings } from "@/services/settings";
 
-const KEY = "moods-admin-page-size";
-const card = "rounded-2xl border border-[#EEE3D4] bg-white p-6";
+const PAGE_SIZE_KEY = "moods-admin-page-size";
+const card = "rounded-[20px] border border-[#EEE3D4] bg-white p-6 shadow-sm";
+const label = "block text-sm font-bold text-[#14110F]";
+const saveButton =
+    "inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#FBB04D] px-6 text-sm font-extrabold text-[#14110F] transition hover:bg-[#D97706] hover:text-white active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60";
 
+/**
+ * Everything an admin can actually change, in three simple cards:
+ * account details, password, and dashboard display preferences.
+ */
 export default function Settings() {
     const t = useTranslations("Admin.Pages.settings");
     const locale = useLocale();
     const ar = locale === "ar";
     const router = useRouter();
     const pathname = usePathname();
-    const { user } = useAuth();
+    const { user, refreshUser } = useAuth();
+    const authed = useAuthed();
+
+    const [fullName, setFullName] = useState("");
+    const [phone, setPhone] = useState("");
+    const [savingProfile, setSavingProfile] = useState(false);
+    const [profileMessage, setProfileMessage] = useState("");
+    const [profileError, setProfileError] = useState("");
+
+    const [oldPassword, setOldPassword] = useState("");
+    const [newPassword, setNewPassword] = useState("");
+    const [confirmPassword, setConfirmPassword] = useState("");
+    const [savingPassword, setSavingPassword] = useState(false);
+    const [passwordMessage, setPasswordMessage] = useState("");
+    const [passwordError, setPasswordError] = useState("");
+
+    const [deliveryFee, setDeliveryFee] = useState("0");
+    const [ordersEmail, setOrdersEmail] = useState("");
+    const [savingRestaurant, setSavingRestaurant] = useState(false);
+    const [restaurantMessage, setRestaurantMessage] = useState("");
+    const [restaurantError, setRestaurantError] = useState("");
+
     const [size, setSize] = useState("50");
-    const [saved, setSaved] = useState(false);
+    const [displaySaved, setDisplaySaved] = useState(false);
+
+    useEffect(() => {
+        if (user) {
+            setFullName(user.full_name ?? "");
+            setPhone(user.phone ?? "");
+        }
+    }, [user]);
 
     useEffect(() => {
         try {
-            setSize(localStorage.getItem(KEY) || "50");
-        } catch {}
+            setSize(localStorage.getItem(PAGE_SIZE_KEY) || "50");
+        } catch {
+            // Private mode: the default still works.
+        }
     }, []);
+
+    const saveProfile = async (event: FormEvent) => {
+        event.preventDefault();
+        if (savingProfile) return;
+        setSavingProfile(true);
+        setProfileMessage("");
+        setProfileError("");
+        try {
+            await authed((token) =>
+                api.patch(
+                    "/auth/me",
+                    { full_name: fullName.trim(), phone: phone.trim() || null },
+                    { headers: { Authorization: `Bearer ${token}` } }
+                )
+            );
+            await refreshUser();
+            setProfileMessage(ar ? "اتحفظت بياناتك." : "Your details are saved.");
+        } catch (error) {
+            setProfileError(apiError(error));
+        } finally {
+            setSavingProfile(false);
+        }
+    };
+
+    const savePassword = async (event: FormEvent) => {
+        event.preventDefault();
+        if (savingPassword) return;
+        setPasswordMessage("");
+        setPasswordError("");
+        if (newPassword.length < 8) {
+            setPasswordError(
+                ar
+                    ? "كلمة السر الجديدة لازم تكون 8 حروف على الأقل."
+                    : "The new password must be at least 8 characters."
+            );
+            return;
+        }
+        if (newPassword !== confirmPassword) {
+            setPasswordError(
+                ar
+                    ? "كلمة السر الجديدة وتأكيدها مش زي بعض."
+                    : "The new password and its confirmation don't match."
+            );
+            return;
+        }
+        setSavingPassword(true);
+        try {
+            await authed((token) =>
+                api.post(
+                    "/auth/change-password",
+                    { old_password: oldPassword, new_password: newPassword },
+                    { headers: { Authorization: `Bearer ${token}` } }
+                )
+            );
+            setOldPassword("");
+            setNewPassword("");
+            setConfirmPassword("");
+            setPasswordMessage(
+                ar ? "كلمة السر اتغيرت." : "Your password has been changed."
+            );
+        } catch (error) {
+            setPasswordError(apiError(error));
+        } finally {
+            setSavingPassword(false);
+        }
+    };
+
+    useEffect(() => {
+        authed((token) => getSiteSettings(token))
+            .then((settings) => {
+                setDeliveryFee(String(settings.delivery_fee ?? 0));
+                setOrdersEmail(settings.orders_email ?? "");
+            })
+            .catch(() => {
+                // Older back-end without settings: card still renders.
+            });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    const saveRestaurant = async (event: FormEvent) => {
+        event.preventDefault();
+        if (savingRestaurant) return;
+        setSavingRestaurant(true);
+        setRestaurantMessage("");
+        setRestaurantError("");
+        try {
+            const saved = await authed((token) =>
+                updateSiteSettings(token, {
+                    delivery_fee: Number(deliveryFee) || 0,
+                    orders_email: ordersEmail.trim() || null,
+                })
+            );
+            setDeliveryFee(String(saved.delivery_fee));
+            setOrdersEmail(saved.orders_email ?? "");
+            setRestaurantMessage(
+                ar ? "اتحفظت إعدادات المطعم." : "Restaurant settings saved."
+            );
+        } catch (error) {
+            setRestaurantError(apiError(error));
+        } finally {
+            setSavingRestaurant(false);
+        }
+    };
 
     const changeSize = (value: string) => {
         setSize(value);
         try {
-            localStorage.setItem(KEY, value);
-            setSaved(true);
+            localStorage.setItem(PAGE_SIZE_KEY, value);
+            setDisplaySaved(true);
         } catch {
-            setSaved(false);
+            setDisplaySaved(false);
         }
     };
 
-    const account = [
-        [ar ? "الاسم" : "Name", user?.full_name],
-        [ar ? "الإيميل" : "Email", user?.email],
-        [ar ? "الموبايل" : "Phone", user?.phone],
-        [ar ? "الصلاحية" : "Role", user?.role],
-    ];
+    const sectionTitle = (icon: ReactNode, title: string, hint: string) => (
+        <div className="flex items-start gap-3">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#FEECD0] text-[#D97706]">
+                {icon}
+            </span>
+            <div>
+                <h3 className="font-extrabold">{title}</h3>
+                <p className="mt-0.5 text-sm text-[#786C60]">{hint}</p>
+            </div>
+        </div>
+    );
+
+    const feedback = (message: string, error: string) => (
+        <>
+            {message && (
+                <p role="status" className="flex items-center gap-2 text-sm font-bold text-emerald-700">
+                    <Check size={16} /> {message}
+                </p>
+            )}
+            {error && (
+                <p role="alert" className="text-sm font-bold text-red-600">
+                    {error}
+                </p>
+            )}
+        </>
+    );
 
     return (
-        <div className="max-w-2xl space-y-5 text-[#14110F]">
+        <div className="mx-auto w-full max-w-5xl space-y-5 text-[#14110F]">
             <div>
                 <h2 className="text-2xl font-extrabold">{t("title")}</h2>
-                <p className="text-sm text-[#786C60]">{t("description")}</p>
+                <p className="mt-1 text-sm text-[#786C60]">
+                    {ar
+                        ? "كل اللي تقدر تعدّله في مكان واحد: حسابك، كلمة السر، وتفضيلات العرض."
+                        : "Everything you can change, in one place: your account, password, and display preferences."}
+                </p>
             </div>
 
+            <div className="grid items-start gap-5 lg:grid-cols-2">
+            {/* Account */}
             <section className={card}>
-                <h3 className="font-bold">{ar ? "حسابك" : "Your account"}</h3>
-                <dl className="mt-3 divide-y divide-[#EEE3D4] text-sm">
-                    {account.map(([label, value]) => (
-                        <div key={label} className="flex flex-wrap justify-between gap-2 py-3">
-                            <dt className="text-[#786C60]">{label}</dt>
-                            <dd className="font-semibold" dir="auto">{value || "—"}</dd>
+                {sectionTitle(
+                    <UserRound size={19} />,
+                    ar ? "حسابك" : "Your account",
+                    ar ? "الاسم والموبايل اللي بيظهروا في الداشبورد." : "The name and phone shown across the dashboard."
+                )}
+                <form onSubmit={saveProfile} className="mt-5 space-y-4">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <label className={label}>
+                            {ar ? "الاسم" : "Name"}
+                            <input
+                                className="input mt-1.5"
+                                value={fullName}
+                                onChange={(e) => setFullName(e.target.value)}
+                                required
+                                minLength={2}
+                                maxLength={120}
+                                autoComplete="name"
+                            />
+                        </label>
+                        <label className={label}>
+                            {ar ? "الموبايل" : "Phone"}
+                            <input
+                                className="input mt-1.5"
+                                value={phone}
+                                onChange={(e) => setPhone(e.target.value)}
+                                type="tel"
+                                inputMode="tel"
+                                dir="ltr"
+                                maxLength={30}
+                                autoComplete="tel"
+                                placeholder="+20 100 000 0000"
+                            />
+                        </label>
+                    </div>
+                    <dl className="grid gap-4 text-sm sm:grid-cols-2">
+                        <div>
+                            <dt className="font-bold">{ar ? "الإيميل" : "Email"}</dt>
+                            <dd className="mt-1 text-[#786C60]" dir="auto">
+                                {user?.email || "—"}
+                            </dd>
                         </div>
-                    ))}
-                </dl>
+                        <div>
+                            <dt className="font-bold">{ar ? "الصلاحية" : "Role"}</dt>
+                            <dd className="mt-1 text-[#786C60]">{user?.role || "—"}</dd>
+                        </div>
+                    </dl>
+                    {feedback(profileMessage, profileError)}
+                    <button type="submit" className={saveButton} disabled={savingProfile}>
+                        {savingProfile && <Loader2 size={17} className="animate-spin" />}
+                        {ar ? "احفظ البيانات" : "Save details"}
+                    </button>
+                </form>
             </section>
 
-            <section className={`${card} space-y-4`}>
-                <h3 className="font-bold">{ar ? "تفضيلات العرض" : "Display"}</h3>
-                <label className="block text-sm font-medium">
-                    {ar ? "لغة الداشبورد" : "Dashboard language"}
-                    <select className="input mt-1" value={locale} onChange={(e) => router.replace(pathname, { locale: e.target.value })}>
-                        <option value="ar">العربية</option>
-                        <option value="en">English</option>
-                    </select>
-                </label>
-                <label className="block text-sm font-medium">
-                    {ar ? "عدد المنتجات في الصفحة" : "Products per page"}
-                    <select className="input mt-1" value={size} onChange={(e) => changeSize(e.target.value)}>
-                        <option>20</option>
-                        <option>50</option>
-                        <option>100</option>
-                    </select>
-                </label>
-                <p role="status" className="text-sm text-[#786C60]">
-                    {saved ? (ar ? "اتحفظ على المتصفح ده." : "Saved in this browser.") : ""}
-                </p>
+            {/* Password */}
+            <section className={card}>
+                {sectionTitle(
+                    <KeyRound size={19} />,
+                    ar ? "كلمة السر" : "Password",
+                    ar ? "غيّر كلمة سر دخولك للداشبورد." : "Change the password you sign in with."
+                )}
+                <form onSubmit={savePassword} className="mt-5 space-y-4">
+                    <label className={label}>
+                        {ar ? "كلمة السر الحالية" : "Current password"}
+                        <input
+                            className="input mt-1.5"
+                            type="password"
+                            value={oldPassword}
+                            onChange={(e) => setOldPassword(e.target.value)}
+                            required
+                            autoComplete="current-password"
+                        />
+                    </label>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <label className={label}>
+                            {ar ? "كلمة السر الجديدة" : "New password"}
+                            <input
+                                className="input mt-1.5"
+                                type="password"
+                                value={newPassword}
+                                onChange={(e) => setNewPassword(e.target.value)}
+                                required
+                                minLength={8}
+                                autoComplete="new-password"
+                            />
+                        </label>
+                        <label className={label}>
+                            {ar ? "تأكيد كلمة السر" : "Confirm new password"}
+                            <input
+                                className="input mt-1.5"
+                                type="password"
+                                value={confirmPassword}
+                                onChange={(e) => setConfirmPassword(e.target.value)}
+                                required
+                                minLength={8}
+                                autoComplete="new-password"
+                            />
+                        </label>
+                    </div>
+                    {feedback(passwordMessage, passwordError)}
+                    <button type="submit" className={saveButton} disabled={savingPassword}>
+                        {savingPassword && <Loader2 size={17} className="animate-spin" />}
+                        {ar ? "غيّر كلمة السر" : "Change password"}
+                    </button>
+                </form>
             </section>
+
+            {/* Restaurant: delivery fee + where order emails go */}
+            <section className={`${card} lg:col-span-2`}>
+                {sectionTitle(
+                    <Store size={19} />,
+                    ar ? "المطعم والتوصيل" : "Restaurant & delivery",
+                    ar
+                        ? "سعر التوصيل بيتحسب على كل طلب، وكل طلب جديد بيتبعت بكل تفاصيله على الإيميل ده."
+                        : "The delivery fee is added to every order, and each new order is emailed in full to this address."
+                )}
+                <form onSubmit={saveRestaurant} className="mt-5 space-y-4">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <label className={label}>
+                            {ar ? "سعر التوصيل (جنيه)" : "Delivery fee (EGP)"}
+                            <input
+                                className="input mt-1.5"
+                                type="number"
+                                min={0}
+                                max={10000}
+                                step="0.5"
+                                inputMode="decimal"
+                                value={deliveryFee}
+                                onChange={(e) => setDeliveryFee(e.target.value)}
+                                required
+                            />
+                            <span className="mt-1 block text-xs font-semibold text-[#786C60]">
+                                {ar ? "اكتب 0 لو التوصيل مجاني." : "Use 0 for free delivery."}
+                            </span>
+                        </label>
+                        <label className={label}>
+                            {ar ? "إيميل استقبال الطلبات" : "Orders email"}
+                            <input
+                                className="input mt-1.5"
+                                type="email"
+                                dir="ltr"
+                                value={ordersEmail}
+                                onChange={(e) => setOrdersEmail(e.target.value)}
+                                placeholder="orders@moods.com"
+                                autoComplete="email"
+                            />
+                            <span className="mt-1 block text-xs font-semibold text-[#786C60]">
+                                {ar
+                                    ? "العميل بيوصله تأكيد على إيميله هو كمان."
+                                    : "Customers also get a confirmation at their own email."}
+                            </span>
+                        </label>
+                    </div>
+                    {feedback(restaurantMessage, restaurantError)}
+                    <button type="submit" className={saveButton} disabled={savingRestaurant}>
+                        {savingRestaurant && <Loader2 size={17} className="animate-spin" />}
+                        {ar ? "احفظ إعدادات المطعم" : "Save restaurant settings"}
+                    </button>
+                </form>
+            </section>
+
+            {/* Display */}
+            <section className={`${card} lg:col-span-2`}>
+                {sectionTitle(
+                    <MonitorSmartphone size={19} />,
+                    ar ? "تفضيلات العرض" : "Display",
+                    ar ? "بتتحفظ على المتصفح ده بس." : "Saved in this browser only."
+                )}
+                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                    <label className={label}>
+                        {ar ? "لغة الداشبورد" : "Dashboard language"}
+                        <select
+                            className="input mt-1.5"
+                            value={locale}
+                            onChange={(e) =>
+                                router.replace(pathname, { locale: e.target.value })
+                            }
+                        >
+                            <option value="ar">العربية</option>
+                            <option value="en">English</option>
+                        </select>
+                    </label>
+                    <label className={label}>
+                        {ar ? "عدد المنتجات في الصفحة" : "Products per page"}
+                        <select
+                            className="input mt-1.5"
+                            value={size}
+                            onChange={(e) => changeSize(e.target.value)}
+                        >
+                            <option>20</option>
+                            <option>50</option>
+                            <option>100</option>
+                        </select>
+                    </label>
+                </div>
+                {displaySaved && (
+                    <p role="status" className="mt-4 flex items-center gap-2 text-sm font-bold text-emerald-700">
+                        <Check size={16} />
+                        {ar ? "اتحفظ على المتصفح ده." : "Saved in this browser."}
+                    </p>
+                )}
+            </section>
+            </div>
         </div>
     );
 }

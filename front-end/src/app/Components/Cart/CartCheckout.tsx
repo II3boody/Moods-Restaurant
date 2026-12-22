@@ -26,6 +26,7 @@ import useAuthed from "@/hooks/useAuthed";
 import api from "@/lib/axios";
 import { apiError } from "@/services/catalog";
 import { formatMoney, formatNumber } from "@/lib/format";
+import { getDeliveryFee } from "@/services/settings";
 import QuantityStepper from "./QuantityStepper";
 import CartThumb from "./CartThumb";
 import LocationPicker, { type PickedLocation } from "./LocationPicker";
@@ -75,6 +76,7 @@ export default function CartCheckout() {
     const [error, setError] = useState("");
     const [cartError, setCartError] = useState("");
     const [confirmClear, setConfirmClear] = useState(false);
+    const [clearing, setClearing] = useState(false);
     const [cartTimedOut, setCartTimedOut] = useState(false);
 
     /* Saved delivery places: suggested on every visit so returning
@@ -90,6 +92,7 @@ export default function CartCheckout() {
     const [placeMessage, setPlaceMessage] = useState("");
     const [placeError, setPlaceError] = useState("");
     const [saveWarning, setSaveWarning] = useState(false);
+    const [deliveryFee, setDeliveryFee] = useState(0);
     const clearTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const phoneValue = phone ?? user?.phone ?? "";
@@ -152,6 +155,13 @@ export default function CartCheckout() {
         if (orderId) window.scrollTo({ top: 0, behavior: "smooth" });
     }, [orderId]);
 
+    // Delivery fee set by the admin in the dashboard.
+    useEffect(() => {
+        getDeliveryFee()
+            .then(setDeliveryFee)
+            .catch(() => setDeliveryFee(0));
+    }, []);
+
     useEffect(() => {
         return () => {
             if (clearTimerRef.current) clearTimeout(clearTimerRef.current);
@@ -173,6 +183,7 @@ export default function CartCheckout() {
     };
 
     const handleClear = () => {
+        if (clearing) return;
         if (!confirmClear) {
             setConfirmClear(true);
             if (clearTimerRef.current) clearTimeout(clearTimerRef.current);
@@ -180,7 +191,11 @@ export default function CartCheckout() {
             return;
         }
         setConfirmClear(false);
-        runCartAction(() => clearCart());
+        setClearing(true);
+        setCartError("");
+        clearCart()
+            .catch(() => setCartError(t("updateFailed")))
+            .finally(() => setClearing(false));
     };
 
 
@@ -368,6 +383,19 @@ export default function CartCheckout() {
     const submit = async (e: FormEvent) => {
         e.preventDefault();
         if (sending) return;
+        // A map-picked address can be as short as just the city name, and
+        // the browser does not enforce minLength on values set from code,
+        // so check here and explain instead of showing a raw API error.
+        if (address.trim().length < 5) {
+            setError(t("addressTooShort"));
+            document.getElementById("checkout-address")?.focus();
+            return;
+        }
+        if (phoneValue.trim().length < 7) {
+            setError(t("phoneTooShort"));
+            document.getElementById("checkout-phone")?.focus();
+            return;
+        }
         setSending(true);
         setError("");
         try {
@@ -542,6 +570,9 @@ export default function CartCheckout() {
                 <p className="mx-auto mt-3 max-w-sm leading-8 text-muted" role="status">
                     {t("successText", { id: formatNumber(orderId, ar) })}
                 </p>
+                <p className="mx-auto mt-3 max-w-sm text-sm font-semibold leading-7 text-muted">
+                    {t("successEmail")}
+                </p>
                 {saveWarning && (
                     <p className="mx-auto mt-4 max-w-sm rounded-2xl bg-flame-soft/70 px-4 py-3 text-sm font-semibold leading-7 text-ink-2">
                         {t("saveWarning")}
@@ -608,7 +639,7 @@ export default function CartCheckout() {
                     <span aria-hidden="true" className="opacity-60">
                         •
                     </span>
-                    <span className="tabular-nums">{formatMoney(cartData.total, ar)}</span>
+                    <span className="tabular-nums">{formatMoney(cartData.total + deliveryFee, ar)}</span>
                 </>
             )}
         </button>
@@ -633,15 +664,24 @@ export default function CartCheckout() {
                         <button
                             type="button"
                             onClick={handleClear}
-                            disabled={sending}
+                            disabled={sending || clearing}
+                            aria-busy={clearing}
                             className={`ms-auto inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 text-sm font-bold transition disabled:opacity-50 ${
                                 confirmClear
                                     ? "bg-bad text-white"
                                     : "text-muted hover:bg-bad/10 hover:text-bad"
                             }`}
                         >
-                            <Trash2 size={16} />
-                            {confirmClear ? t("clearConfirm") : t("clearCart")}
+                            {clearing ? (
+                                <Loader2 size={16} className="animate-spin" />
+                            ) : (
+                                <Trash2 size={16} />
+                            )}
+                            {clearing
+                                ? t("clearing")
+                                : confirmClear
+                                  ? t("clearConfirm")
+                                  : t("clearCart")}
                         </button>
                     </div>
 
@@ -752,6 +792,14 @@ export default function CartCheckout() {
                                 {formatMoney(cartData.subtotal, ar)}
                             </dd>
                         </div>
+                        <div className="flex items-center justify-between gap-4">
+                            <dt className="text-white/65">{t("deliveryFee")}</dt>
+                            <dd className="font-bold tabular-nums">
+                                {deliveryFee > 0
+                                    ? formatMoney(deliveryFee, ar)
+                                    : t("freeDelivery")}
+                            </dd>
+                        </div>
                         {cartData.discount > 0 && (
                             <div className="flex items-center justify-between gap-4">
                                 <dt className="text-white/65">{t("discount")}</dt>
@@ -763,7 +811,7 @@ export default function CartCheckout() {
                         <div className="flex items-end justify-between gap-4 border-t border-dashed border-white/20 pt-4">
                             <dt className="font-bold">{t("total")}</dt>
                             <dd className="text-3xl font-extrabold tabular-nums text-flame">
-                                {formatMoney(cartData.total, ar)}
+                                {formatMoney(cartData.total + deliveryFee, ar)}
                             </dd>
                         </div>
                     </dl>
@@ -1116,7 +1164,7 @@ export default function CartCheckout() {
                     <div className="min-w-0 flex-1 ps-2">
                         <p className="text-xs font-semibold text-white/60">{t("total")}</p>
                         <p className="truncate text-lg font-extrabold tabular-nums text-flame">
-                            {formatMoney(cartData.total, ar)}
+                            {formatMoney(cartData.total + deliveryFee, ar)}
                         </p>
                     </div>
                     {submitButton("shrink-0 px-6")}

@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     SMTP_USER: str = ""
     SMTP_PASSWORD: str = ""
     SMTP_FROM: str = "no-reply@moods.com"
+    # إيميل استقبال الطلبات (الأدمن يقدر يغيره من الداشبورد؛ ده الاحتياطي)
+    ORDERS_EMAIL: str = ""
 
     UPLOAD_DIR: str = "uploads"
 

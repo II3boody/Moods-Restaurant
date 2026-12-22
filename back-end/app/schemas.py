@@ -349,6 +349,7 @@ class OrderOut(ORM):
     notes: str | None
     subtotal: float
     discount: float
+    delivery_fee: float = 0
     total: float
     created_at: datetime
     items: list[OrderItemOut]
@@ -523,3 +524,19 @@ class OverviewOut(BaseModel):
     statuses: dict[str, int]
     top_items: list[TopItem]
     admins: int
+
+
+
+# ---------- Site settings (admin-editable) ----------
+class PublicSettingsOut(BaseModel):
+    delivery_fee: float
+
+
+class SiteSettingsOut(BaseModel):
+    delivery_fee: float
+    orders_email: str | None = None
+
+
+class SiteSettingsUpdate(BaseModel):
+    delivery_fee: float = Field(ge=0, le=10000)
+    orders_email: EmailStr | None = None

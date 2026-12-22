@@ -1,12 +1,14 @@
 from decimal import Decimal
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query
 from sqlalchemy import delete, func, select
 
 from app.core.deps import DB, AdminUser, CurrentUser
 from app.models import CartItem, Order, OrderItem, OrderStatus, Role
 from app.schemas import OrderCreate, OrderOut, OrderStatusUpdate, Page
+from app.services.order_email import send_order_emails
 from app.services.pricing import apply_discount, best_discount_percent
+from app.services.site_settings import get_delivery_fee, get_orders_email
 
 router = APIRouter(prefix="/orders", tags=["Orders"])
 
@@ -22,7 +24,7 @@ ALLOWED = {
 
 
 @router.post("", response_model=OrderOut, status_code=201, summary="Place an order from my cart")
-def create_order(data: OrderCreate, db: DB, user: CurrentUser):
+def create_order(data: OrderCreate, db: DB, user: CurrentUser, bg: BackgroundTasks):
     cart = db.scalars(select(CartItem).where(CartItem.user_id == user.id)).all()
     if not cart:
         raise HTTPException(400, "Cart is empty")
@@ -44,17 +46,21 @@ def create_order(data: OrderCreate, db: DB, user: CurrentUser):
         raise HTTPException(400, f"Not available anymore: {', '.join(problems)}")
 
     subtotal = sum((Decimal(l.unit_price) * l.quantity for l in lines), Decimal("0"))
-    discount, total = apply_discount(subtotal, best_discount_percent(db))
+    discount, discounted_total = apply_discount(subtotal, best_discount_percent(db))
+    delivery_fee = get_delivery_fee(db)
+    total = discounted_total + delivery_fee
     order = Order(user_id=user.id, delivery_address=data.delivery_address,
                   delivery_latitude=data.delivery_latitude,
                   delivery_longitude=data.delivery_longitude, phone=data.phone,
                   payment_method=data.payment_method, notes=data.notes,
-                  subtotal=subtotal, discount=discount, total=total)
+                  subtotal=subtotal, discount=discount, delivery_fee=delivery_fee, total=total)
     order.items = lines
     db.add(order)
     db.execute(delete(CartItem).where(CartItem.user_id == user.id))
     db.commit()
     db.refresh(order)
+    # إيميل للمطعم بكل التفاصيل + تأكيد للعميل، في الخلفية عشان الرد ميستناش
+    bg.add_task(send_order_emails, order.id, get_orders_email(db))
     return order
 
 
