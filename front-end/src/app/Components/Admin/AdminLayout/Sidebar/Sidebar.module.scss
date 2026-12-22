@@ -1,6 +1,10 @@
 .sidebar {
     width: 270px;
-    min-height: 100vh;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
     padding: 30px 20px;
@@ -95,7 +99,7 @@
     }
 }
 
-.backToSite {
+.logout {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -113,5 +117,16 @@
         background: rgba(251, 176, 77, 0.12);
         border-color: #fbb04d;
         transform: translateX(-3px);
+    }
+}
+
+.sidebar[dir="rtl"] {
+    .logo small,
+    .navLabel {
+        letter-spacing: 0;
+    }
+
+    .logout:hover {
+        transform: translateX(3px);
     }
 }

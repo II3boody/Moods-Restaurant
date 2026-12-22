@@ -7,7 +7,8 @@
         "home": "الرئيسية",
         "menu": "المنيو",
         "about": "عن المطعم",
-        "contact": "تواصل معنا"
+        "contact": "تواصل معنا",
+        "cart": "السلة"
     },
     "Footer": {
         "description": "اكتشف أشهى الأطباق واستمتع بأجمل اللحظات في مطعم مودز.",
@@ -128,7 +129,103 @@
         "relatedEyebrow": "اختيارات ممكن تعجبك",
         "relatedTitle": "جرب اختيارات تانية",
         "relatedDescription": "اكتشف أطباق تانية من نفس القسم وكمل تجربتك معانا.",
-        "backToMenu": "رجوع"
+        "backToMenu": "رجوع",
+        "popular": "الأكثر طلبًا",
+        "recommended": "اختيار الشيف",
+        "available": "متاح دلوقتي",
+        "detailsTitle": "تفاصيل أكتر",
+        "quantity": "الكمية",
+        "total": "الإجمالي",
+        "adding": "بنضيفه لسلتك…",
+        "added": "اتضاف لسلتك",
+        "addedHint": "تقدر تزود أو تنقص الكمية من السلة في أي وقت.",
+        "viewCart": "شوف السلة",
+        "continueBrowsing": "كمّل تصفح المنيو",
+        "inCart": "عندك {count} منه في السلة",
+        "maxReached": "وصلت لأقصى كمية للصنف ده ({count}).",
+        "loginToAdd": "سجّل دخولك عشان تضيف للسلة",
+        "addFailed": "ماتضافش، جرّب تاني.",
+        "cashOnDelivery": "الدفع كاش عند الاستلام",
+        "editAnytime": "عدّل الكمية أو شيله من السلة براحتك"
+    },
+    "Cart": {
+        "eyebrow": "سلة MOODS",
+        "title": "طلبك",
+        "subtitle": "راجع طلبك، عدّل الكميات براحتك، وسيب الباقي علينا.",
+        "itemsCount": "{count} صنف في سلتك",
+        "yourOrder": "طلبك",
+        "view": "عرض التفاصيل",
+        "hide": "إخفاء",
+        "checkout": "أكّد الطلب",
+        "decrease": "نقّص واحد",
+        "increase": "زوّد واحد",
+        "removeItem": "شيل {name} من السلة",
+        "remove": "شيل",
+        "clearCart": "فضّي السلة",
+        "clearConfirm": "متأكد؟ دوس تاني عشان تفضيها",
+        "offerBadge": "عرض",
+        "perPiece": "للقطعة",
+        "subtotal": "المجموع",
+        "discount": "خصمك",
+        "total": "الإجمالي",
+        "cashOnDelivery": "الدفع كاش عند الاستلام",
+        "cashHint": "جهّز المبلغ على قد ما تقدر عشان التسليم يكون أسرع.",
+        "deliveryTitle": "بيانات التوصيل",
+        "address": "عنوان التوصيل",
+        "addressPlaceholder": "الحي، الشارع، رقم العمارة، علامة مميزة…",
+        "addressHint": "اكتبه بالتفصيل عشان نوصلّك بسرعة.",
+        "phone": "رقم الموبايل",
+        "phonePlaceholder": "01xxxxxxxxx",
+        "notes": "ملاحظات على الطلب",
+        "notesOptional": "اختياري",
+        "notesPlaceholder": "من غير شطة، الصوص على جنب، أي حاجة تحب نعرفها…",
+        "placeOrder": "تأكيد الطلب",
+        "placingOrder": "بنبعت طلبك…",
+        "continueShopping": "كمّل طلبك من المنيو",
+        "emptyTitle": "سلتك فاضية لسه",
+        "emptyText": "المنيو مليان حاجات حلوة، اختار اللي على مزاجك وضيفه هنا.",
+        "emptyAction": "شوف المنيو",
+        "loginTitle": "سجّل دخولك عشان تطلب",
+        "loginText": "طلبك محفوظ في حسابك، فمحتاجينك تسجّل دخولك الأول عشان نكمل.",
+        "loginAction": "تسجيل الدخول",
+        "successTitle": "طلبك وصلنا",
+        "successText": "رقم طلبك {id}. هنجهزه ونكلمك على الموبايل لو احتجنا أي حاجة.",
+        "successAction": "اطلب حاجة تانية",
+        "loading": "بنجهز سلتك…",
+        "updateFailed": "ماعرفناش نعدّل السلة، جرّب تاني.",
+        "stepCart": "السلة",
+        "stepDelivery": "التوصيل",
+        "stepConfirm": "التأكيد",
+        "savedPlaces": "أماكنك المحفوظة",
+        "savedPlacesHint": "اختار مكانك المعتاد وهنملا البيانات، أو ضيف مكان جديد.",
+        "newPlace": "مكان جديد",
+        "defaultPlace": "الأساسي",
+        "makeDefault": "خليه الأساسي",
+        "deletePlace": "احذف {label}",
+        "placeLabel": "اسم المكان",
+        "placeLabelPlaceholder": "البيت، الشغل، عند ماما…",
+        "savePlace": "احفظ المكان ده",
+        "updatePlace": "حدّث المكان المحفوظ",
+        "placeSaved": "اتحفظ، هنقترحه عليك المرة الجاية",
+        "saveForNext": "احفظ البيانات دي لطلباتي الجاية",
+        "savePlaceInvalid": "اكتب العنوان ورقم الموبايل الأول عشان نحفظ المكان.",
+        "savePlaceFailed": "ماعرفناش نحفظ المكان، جرّب تاني.",
+        "placeModified": "عدّلت على المكان المحفوظ، هنحدّثه لما تأكد الطلب.",
+        "fromPastOrders": "من طلباتك اللي فاتت",
+        "pastOrdersHint": "دوس على عنوان استخدمته قبل كده وهنملاهولك على طول.",
+        "pickOnMap": "اختار من الخريطة",
+        "hideMap": "إخفاء الخريطة",
+        "myLocation": "موقعي الحالي",
+        "locating": "بنحدد موقعك…",
+        "locationDenied": "ماقدرناش نوصل لموقعك، اختار من الخريطة أو اكتب العنوان بنفسك.",
+        "mapSearchPlaceholder": "دوّر على شارع أو مكان معروف…",
+        "mapHint": "دوس على مكانك بالظبط أو حرّك العلامة، وهنملا العنوان. زوّد رقم العمارة والدور بنفسك بعدها.",
+        "mapLoading": "بنفتح الخريطة…",
+        "mapFailed": "الخريطة مافتحتش، اكتب العنوان يدوي عادي.",
+        "selectedLocation": "اللوكيشن المحدد",
+        "clearLocation": "شيل اللوكيشن",
+        "openInMaps": "افتح في خرائط جوجل",
+        "saveWarning": "طلبك اتأكد، بس ماعرفناش نحفظ المكان للمرة الجاية."
     },
     "OfferDetails": {
         "backToOffers": "العودة للعروض",
@@ -323,6 +420,112 @@
             "errorMessage": "فشل إنشاء الحساب، من فضلك حاول تاني.",
             "haveAccount": "عندك حساب بالفعل؟",
             "signIn": "سجل دخولك"
+        }
+    },
+    "Admin": {
+        "Layout": {
+            "panelSubtitle": "لوحة التحكم",
+            "breadcrumb": "MOODS / لوحة التحكم",
+            "menuLabel": "القائمة",
+            "footerBrand": "مطعم MOODS",
+            "footerSystem": "نظام الإدارة",
+            "backToSite": "العودة للموقع",
+            "defaultTitle": "لوحة التحكم",
+            "superAdmin": "مشرف عام",
+            "logout": "تسجيل الخروج",
+            "switchLanguage": "التحويل إلى الإنجليزية",
+            "nav": {
+                "overview": "الملخص",
+                "orders": "الطلبات",
+                "products": "المنتجات",
+                "categories": "الأقسام",
+                "bundles": "العروض والكومبو",
+                "users": "المستخدمين",
+                "reviews": "التقييمات",
+                "messages": "الرسائل",
+                "settings": "الإعدادات"
+            },
+            "titles": {
+                "overview": "الملخص",
+                "orders": "إدارة الطلبات",
+                "products": "إدارة المنتجات",
+                "categories": "إدارة الأقسام",
+                "bundles": "العروض والكومبو",
+                "users": "إدارة المستخدمين",
+                "reviews": "التقييمات",
+                "messages": "رسائل التواصل",
+                "settings": "الإعدادات"
+            }
+        },
+        "Pages": {
+            "orders": {
+                "title": "إدارة الطلبات",
+                "description": "عرض ومتابعة وتحديث حالات طلبات العملاء من هنا."
+            },
+            "products": {
+                "title": "إدارة المنتجات",
+                "description": "إضافة وتعديل وترتيب منتجات المنيو من هنا."
+            },
+            "categories": {
+                "title": "إدارة الأقسام",
+                "description": "إدارة أقسام المنيو وترتيب ظهورها من هنا."
+            },
+            "bundles": {
+                "title": "العروض والكومبو",
+                "description": "إنشاء وإدارة العروض والباقات الخاصة من هنا."
+            },
+            "users": {
+                "title": "إدارة المستخدمين",
+                "description": "عرض الحسابات والصلاحيات وحالة التفعيل من هنا."
+            },
+            "reviews": {
+                "title": "إدارة التقييمات",
+                "description": "مراجعة واعتماد أو حذف تقييمات العملاء من هنا."
+            },
+            "messages": {
+                "title": "رسائل التواصل",
+                "description": "قراءة ومتابعة رسائل واستفسارات العملاء من هنا."
+            },
+            "settings": {
+                "title": "الإعدادات",
+                "description": "تحديث بيانات المطعم ومعلومات التواصل والمحتوى من هنا."
+            }
+        },
+        "Overview": {
+            "welcome": "أهلاً بعودتك، {name}",
+            "loading": "جاري تحميل الملخص…",
+            "errorTitle": "تعذر تحميل الملخص.",
+            "errorDescription": "تأكد إن السيرفر شغال وحاول مرة تانية.",
+            "retry": "حاول تاني",
+            "waitingTitle": "في انتظار إجراء",
+            "pendingOrders": "طلبات قيد الانتظار",
+            "openComplaints": "شكاوى مفتوحة",
+            "unreadMessages": "رسائل غير مقروءة",
+            "pendingReviews": "تقييمات تنتظر الموافقة",
+            "deliveredRevenue": "إيرادات الطلبات المسلّمة",
+            "allOrders": "كل الطلبات",
+            "customers": "العملاء",
+            "admins": "الأدمنز",
+            "last7DaysTitle": "آخر 7 أيام",
+            "last7DaysSubtitle": "إيرادات الطلبات المسلّمة حسب تاريخ الطلب (UTC)",
+            "dayTooltip": "{revenue}، {orders} طلبات",
+            "ordersByStatus": "الطلبات حسب الحالة",
+            "recentOrders": "أحدث الطلبات",
+            "noOrders": "لا توجد طلبات حتى الآن.",
+            "tableOrder": "الطلب",
+            "tableDate": "التاريخ",
+            "tablePhone": "الهاتف",
+            "tableStatus": "الحالة",
+            "tableTotal": "الإجمالي",
+            "mostOrdered": "الأكثر طلبًا",
+            "statuses": {
+                "pending": "قيد الانتظار",
+                "confirmed": "تم التأكيد",
+                "preparing": "قيد التحضير",
+                "out_for_delivery": "في الطريق",
+                "delivered": "تم التوصيل",
+                "cancelled": "ملغي"
+            }
         }
     }
 }

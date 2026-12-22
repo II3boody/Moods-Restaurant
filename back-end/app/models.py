@@ -2,7 +2,7 @@ import enum
 from datetime import date, datetime, timezone
 from decimal import Decimal
 
-from sqlalchemy import (Boolean, Date, DateTime, Enum, ForeignKey, Integer, LargeBinary,
+from sqlalchemy import (Boolean, Date, DateTime, Enum, Float, ForeignKey, Integer, LargeBinary,
                         Numeric, String, Text, UniqueConstraint)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -55,6 +55,25 @@ class User(Base):
     role: Mapped[Role] = mapped_column(_enum(Role), default=Role.customer)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class UserAddress(Base):
+    """مكان توصيل محفوظ عند العميل (البيت / الشغل / ...)، عشان ميكتبش العنوان كل مرة."""
+    __tablename__ = "user_addresses"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    label: Mapped[str | None] = mapped_column(String(60))  # البيت، الشغل، ...
+    address: Mapped[str] = mapped_column(Text)
+    phone: Mapped[str] = mapped_column(String(30))
+    notes: Mapped[str | None] = mapped_column(Text)
+    latitude: Mapped[float | None] = mapped_column(Float)
+    longitude: Mapped[float | None] = mapped_column(Float)
+    is_default: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+    user: Mapped[User] = relationship()
 
 
 class PasswordResetToken(Base):
@@ -180,6 +199,9 @@ class Order(Base):
     status: Mapped[OrderStatus] = mapped_column(_enum(OrderStatus), default=OrderStatus.pending, index=True)
     payment_method: Mapped[PaymentMethod] = mapped_column(_enum(PaymentMethod), default=PaymentMethod.cash)
     delivery_address: Mapped[str] = mapped_column(Text)
+    # إحداثيات اللوكيشن لو العميل اختاره من الخريطة (اختيارية)
+    delivery_latitude: Mapped[float | None] = mapped_column(Float)
+    delivery_longitude: Mapped[float | None] = mapped_column(Float)
     phone: Mapped[str] = mapped_column(String(30))
     notes: Mapped[str | None] = mapped_column(Text)
     subtotal: Mapped[Decimal] = mapped_column(Numeric(10, 2))

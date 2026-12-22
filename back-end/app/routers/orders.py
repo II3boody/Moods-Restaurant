@@ -45,7 +45,9 @@ def create_order(data: OrderCreate, db: DB, user: CurrentUser):
 
     subtotal = sum((Decimal(l.unit_price) * l.quantity for l in lines), Decimal("0"))
     discount, total = apply_discount(subtotal, best_discount_percent(db))
-    order = Order(user_id=user.id, delivery_address=data.delivery_address, phone=data.phone,
+    order = Order(user_id=user.id, delivery_address=data.delivery_address,
+                  delivery_latitude=data.delivery_latitude,
+                  delivery_longitude=data.delivery_longitude, phone=data.phone,
                   payment_method=data.payment_method, notes=data.notes,
                   subtotal=subtotal, discount=discount, total=total)
     order.items = lines

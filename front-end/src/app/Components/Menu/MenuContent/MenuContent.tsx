@@ -10,6 +10,7 @@ import type { Category, Product } from "@/types/home";
 import { getMenuProducts, type MenuFilters } from "@/services/menu";
 import useScrollReveal from "@/hooks/useScrollReveal";
 import MenuProductCard from "../MenuProductCard/MenuProductCard";
+import OrderBar from "./OrderBar";
 import styles from "./MenuContent.module.scss";
 
 type MenuContentProps = {
@@ -493,6 +494,7 @@ export default function MenuContent({
                     )
                 )}
             </div>
+            <OrderBar isArabic={isArabic} />
         </section>
     );
 }

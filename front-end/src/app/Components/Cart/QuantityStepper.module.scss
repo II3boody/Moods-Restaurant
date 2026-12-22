@@ -1,0 +1,184 @@
+/* MOODS quantity stepper — shared by product page, menu, checkout bar, cart */
+
+.stepper {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 999px;
+    border: 1px solid rgb(var(--line));
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(var(--ink) / 0.05);
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.button {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: rgb(var(--muted));
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.15s ease,
+        opacity 0.2s ease;
+
+    &:hover:not(:disabled) {
+        background: rgb(var(--flame-soft));
+        color: rgb(var(--flame-deep));
+    }
+
+    &:active:not(:disabled) {
+        transform: scale(0.88);
+    }
+
+    &:focus-visible {
+        outline: 2px solid rgb(var(--flame-deep));
+        outline-offset: 1px;
+    }
+
+    &:disabled {
+        opacity: 0.32;
+        cursor: not-allowed;
+    }
+}
+
+.plusButton {
+    background: rgb(var(--flame));
+    color: rgb(var(--ink));
+
+    &:hover:not(:disabled) {
+        background: rgb(var(--flame-deep));
+        color: #fff;
+    }
+}
+
+.removeButton {
+    color: rgb(var(--bad));
+
+    &:hover:not(:disabled) {
+        background: rgb(var(--bad) / 0.1);
+        color: rgb(var(--bad));
+    }
+}
+
+.value {
+    display: grid;
+    place-items: center;
+    min-width: 2ch;
+    padding-inline: 2px;
+    color: rgb(var(--ink));
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+.valueInner {
+    display: inline-block;
+    animation: stepper-pop 0.22s ease;
+}
+
+@keyframes stepper-pop {
+    0% {
+        transform: scale(1.35);
+        color: rgb(var(--flame-deep));
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Sizes — every button keeps a comfortable touch target */
+.sm {
+    .button {
+        width: 34px;
+        height: 34px;
+    }
+    .value {
+        font-size: 0.9rem;
+        min-width: 1.6ch;
+    }
+}
+
+.md {
+    .button {
+        width: 40px;
+        height: 40px;
+    }
+    .value {
+        font-size: 1rem;
+    }
+}
+
+.lg {
+    padding: 5px;
+
+    .button {
+        width: 46px;
+        height: 46px;
+    }
+    .value {
+        font-size: 1.1rem;
+        min-width: 2.4ch;
+    }
+}
+
+/* Variants */
+.flame {
+    border-color: rgb(var(--flame) / 0.55);
+    background: rgb(var(--flame-soft) / 0.55);
+}
+
+.dark {
+    border-color: rgb(255 255 255 / 0.16);
+    background: rgb(255 255 255 / 0.08);
+    box-shadow: none;
+
+    .button {
+        color: rgb(255 255 255 / 0.75);
+
+        &:hover:not(:disabled) {
+            background: rgb(255 255 255 / 0.14);
+            color: #fff;
+        }
+    }
+
+    .plusButton {
+        background: rgb(var(--flame));
+        color: rgb(var(--ink));
+
+        &:hover:not(:disabled) {
+            background: rgb(var(--flame-deep));
+            color: #fff;
+        }
+    }
+
+    .removeButton {
+        color: #fca5a5;
+
+        &:hover:not(:disabled) {
+            background: rgb(var(--bad) / 0.22);
+            color: #fecaca;
+        }
+    }
+
+    .value {
+        color: #fff;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .button {
+        transition: none;
+    }
+
+    .valueInner {
+        animation: none;
+    }
+}

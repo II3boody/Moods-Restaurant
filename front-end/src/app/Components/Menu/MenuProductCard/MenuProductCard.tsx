@@ -2,9 +2,16 @@
 import Image from "next/image";
 import type { Product } from "@/types/home";
 import styles from "./MenuProductCard.module.scss";
+import { useState } from "react";
+import { imageSrc } from "@/services/products";
+import { useRouter } from "@/i18n/navigation";
+import useAuth from "@/context/Auth/useAuth";
 import useCart from "@/context/Cart/useCart";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
+import { Plus } from "lucide-react";
+import QuantityStepper from "@/app/Components/Cart/QuantityStepper";
+import { formatMoney } from "@/lib/format";
 
 type MenuProductCardProps = {
     product: Product;
@@ -16,9 +23,25 @@ export default function MenuProductCard({
     locale,
 }: MenuProductCardProps) {
 
-    const { addToCart } = useCart();
+    const { addToCart, updateQuantity, removeFromCart, cartItems } = useCart();
+    const { isAuthenticated, isLoading } = useAuth();
+    const router = useRouter();
+    const [failed, setFailed] = useState(false);
+    const item = cartItems.find((i) => i.product?.id === product.id);
+
+    const run = async (action: () => Promise<void>) => {
+        if (isLoading) return;
+        if (!isAuthenticated) return router.push("/login");
+        setFailed(false);
+        try {
+            await action();
+        } catch {
+            setFailed(true);
+        }
+    };
     const isArabic = locale === "ar";
     const t = useTranslations("MenuPage");
+    const tCart = useTranslations("Cart");
 
     const name = isArabic
         ? product.name_ar || product.name
@@ -44,7 +67,7 @@ export default function MenuProductCard({
         }
     };
 
-    const imageUrl = getValidImageUrl(product.image);
+    const imageUrl = getValidImageUrl(imageSrc(product.image));
 
     return (
         <article className={styles.card}>
@@ -54,6 +77,7 @@ export default function MenuProductCard({
                         src={imageUrl}
                         alt={name}
                         fill
+                        unoptimized={product.image?.startsWith("/")}
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                         className={styles.image}
                     />
@@ -75,21 +99,43 @@ export default function MenuProductCard({
                     <h3>{name}</h3>
 
                     <span className={styles.price}>
-                        {product.price} <small>{isArabic ? "جنيه" : "EGP"}</small>
+                        {formatMoney(product.price, isArabic)}
                     </span>
                 </div>
 
                 {description && (
                     <p className={styles.description}>{description}</p>
                 )}
+                {failed && (
+                    <p role="alert" className="text-sm text-bad">{isArabic ? "ماتضافش، جرّب تاني." : "That didn’t work. Try again."}</p>
+                )}
                 <div className={styles.cardActions}>
-                    <button
-                        type="button"
-                        onClick={() => addToCart(product)}
-                        className={styles.addToCartButton}
-                    >
-                        {t("addToCart")}
-                    </button>
+                    {item ? (
+                        <QuantityStepper
+                            value={item.quantity}
+                            onDecrease={() =>
+                                run(() =>
+                                    item.quantity > 1
+                                        ? updateQuantity(item.id, item.quantity - 1)
+                                        : removeFromCart(item.id)
+                                )
+                            }
+                            onIncrease={() => run(() => addToCart(product))}
+                            decreaseLabel={tCart("decrease")}
+                            increaseLabel={tCart("increase")}
+                            removeLabel={tCart("removeItem", { name })}
+                            isArabic={isArabic}
+                            variant="flame"
+                            size="md"
+                            increaseDisabled={item.quantity >= 50}
+                            className="w-full"
+                        />
+                    ) : (
+                        <button type="button" onClick={() => run(() => addToCart(product))} className={`${styles.addToCartButton} gap-1.5`}>
+                            <Plus size={17} />
+                            {t("addToCart")}
+                        </button>
+                    )}
 
                     <Link
                         href={`/menu/${product.id}`}

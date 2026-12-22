@@ -26,7 +26,8 @@ export type CartContextType = {
         removeFromCart: (itemId: number) => Promise<void>;
         updateQuantity: (itemId: number, quantity: number) => Promise<void>;
         clearCart: () => Promise<void>;
-        refreshCart: () => Promise<void>;
+        flushCart: () => Promise<void>;
+    refreshCart: () => Promise<void>;
 };
 
 export const CartContext = createContext<CartContextType | null>(null);

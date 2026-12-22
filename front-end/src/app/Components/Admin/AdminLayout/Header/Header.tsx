@@ -1,43 +1,53 @@
 "use client";
 
-import { LogOut } from "lucide-react";
-import { usePathname, useRouter } from "@/i18n/navigation";
+import { ArrowLeft, ArrowRight, Languages } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import useAuth from "@/context/Auth/useAuth";
 import styles from "./Header.module.scss";
 
-const pageTitles: Record<string, string> = {
-    "/admin": "Overview",
-    "/admin/orders": "Orders",
-    "/admin/products": "Products",
-    "/admin/categories": "Categories",
-    "/admin/bundles": "Bundles & Offers",
-    "/admin/users": "Users Management",
-    "/admin/reviews": "Reviews",
-    "/admin/messages": "Contact Messages",
-    "/admin/settings": "Settings",
+const pageTitleKeys: Record<string, string> = {
+    "/admin": "overview",
+    "/admin/orders": "orders",
+    "/admin/products": "products",
+    "/admin/categories": "categories",
+    "/admin/bundles": "bundles",
+    "/admin/users": "users",
+    "/admin/reviews": "reviews",
+    "/admin/messages": "messages",
+    "/admin/settings": "settings",
 };
 
 export default function Header() {
     const pathname = usePathname();
     const router = useRouter();
-    const { user, logout } = useAuth();
+    const locale = useLocale();
+    const isArabic = locale === "ar";
+    const t = useTranslations("Admin.Layout");
+    const { user } = useAuth();
 
-    const pageTitle =
-        pageTitles[pathname] ?? "Admin Dashboard";
+    const titleKey = pageTitleKeys[pathname];
+    const pageTitle = titleKey ? t(`titles.${titleKey}`) : t("defaultTitle");
 
-    const handleLogout = () => {
-        logout();
-        router.replace("/login");
+    const nextLocale = isArabic ? "en" : "ar";
+
+    const handleToggleLanguage = () => {
+        router.replace(pathname, { locale: nextLocale });
     };
 
     return (
-        <header className={styles.header}>
+        <header className={styles.header} dir={isArabic ? "rtl" : "ltr"}>
             <div className={styles.pageInfo}>
-                <span>MOODS / ADMIN</span>
+                <span>{t("breadcrumb")}</span>
                 <h1>{pageTitle}</h1>
             </div>
 
             <div className={styles.headerActions}>
+                <Link href="/" className={styles.backToSite}>
+                    {isArabic ? <ArrowRight size={17} /> : <ArrowLeft size={17} />}
+                    <span>{t("backToSite")}</span>
+                </Link>
+
                 <div className={styles.userInfo}>
                     <div className={styles.avatar}>
                         {user?.full_name.charAt(0).toUpperCase()}
@@ -45,18 +55,19 @@ export default function Header() {
 
                     <div>
                         <strong>{user?.full_name}</strong>
-                        <span>Super Admin</span>
+                        <span>{t("superAdmin")}</span>
                     </div>
                 </div>
 
                 <button
                     type="button"
-                    onClick={handleLogout}
-                    aria-label="Logout"
-                    title="Logout"
+                    onClick={handleToggleLanguage}
+                    aria-label={t("switchLanguage")}
+                    title={t("switchLanguage")}
                 >
-                    <LogOut size={19} />
+                    <Languages size={19} />
                 </button>
+
             </div>
         </header>
     );

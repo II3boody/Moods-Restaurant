@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useLocale } from "next-intl";
 import Sidebar from "./Sidebar/Sidebar";
 import Header from "./Header/Header";
 import styles from "./AdminLayout.module.scss";
@@ -10,8 +11,11 @@ type AdminLayoutProps = {
 };
 
 export default function AdminLayout({ children }: AdminLayoutProps) {
+    const locale = useLocale();
+    const isArabic = locale === "ar";
+
     return (
-        <div className={styles.adminLayout}>
+        <div className={styles.adminLayout} dir={isArabic ? "rtl" : "ltr"}>
             <Sidebar />
 
             <div className={styles.mainWrapper}>

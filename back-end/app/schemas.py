@@ -285,9 +285,45 @@ class CartOut(BaseModel):
     items_count: int
 
 
+# ---------- Saved addresses ----------
+class AddressIn(BaseModel):
+    label: str | None = Field(default=None, max_length=60)
+    address: str = Field(min_length=5, max_length=500)
+    phone: str = Field(min_length=7, max_length=30)
+    notes: str | None = Field(default=None, max_length=500)
+    latitude: float | None = Field(default=None, ge=-90, le=90)
+    longitude: float | None = Field(default=None, ge=-180, le=180)
+    is_default: bool = False
+
+
+class AddressUpdate(BaseModel):
+    label: str | None = Field(default=None, max_length=60)
+    address: str | None = Field(default=None, min_length=5, max_length=500)
+    phone: str | None = Field(default=None, min_length=7, max_length=30)
+    notes: str | None = Field(default=None, max_length=500)
+    latitude: float | None = Field(default=None, ge=-90, le=90)
+    longitude: float | None = Field(default=None, ge=-180, le=180)
+    is_default: bool | None = None
+
+
+class AddressOut(ORM):
+    id: int
+    label: str | None
+    address: str
+    phone: str
+    notes: str | None
+    latitude: float | None
+    longitude: float | None
+    is_default: bool
+    created_at: datetime
+    updated_at: datetime
+
+
 # ---------- Orders ----------
 class OrderCreate(BaseModel):
     delivery_address: str = Field(min_length=5)
+    delivery_latitude: float | None = Field(default=None, ge=-90, le=90)
+    delivery_longitude: float | None = Field(default=None, ge=-180, le=180)
     phone: str = Field(min_length=7, max_length=30)
     payment_method: PaymentMethod = PaymentMethod.cash
     notes: str | None = None
@@ -307,6 +343,8 @@ class OrderOut(ORM):
     status: OrderStatus
     payment_method: PaymentMethod
     delivery_address: str
+    delivery_latitude: float | None = None
+    delivery_longitude: float | None = None
     phone: str
     notes: str | None
     subtotal: float

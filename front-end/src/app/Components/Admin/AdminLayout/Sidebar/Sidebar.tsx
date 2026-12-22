@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import {
     LayoutDashboard,
     ShoppingBag,
@@ -10,74 +11,42 @@ import {
     Star,
     MessageSquare,
     Settings,
-    ArrowLeft
+    LogOut,
 } from "lucide-react";
 
-import { Link, usePathname } from "@/i18n/navigation";
+import useAuth from "@/context/Auth/useAuth";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import styles from "./Sidebar.module.scss";
 
 const navigationItems = [
-    {
-        label: "Overview",
-        href: "/admin",
-        icon: LayoutDashboard,
-    },
-    {
-        label: "Orders",
-        href: "/admin/orders",
-        icon: ShoppingBag,
-    },
-    {
-        label: "Products",
-        href: "/admin/products",
-        icon: Package,
-    },
-    {
-        label: "Categories",
-        href: "/admin/categories",
-        icon: Tags,
-    },
-    {
-        label: "Bundles & Offers",
-        href: "/admin/bundles",
-        icon: Layers,
-    },
-    {
-        label: "Users",
-        href: "/admin/users",
-        icon: Users,
-    },
-    {
-        label: "Reviews",
-        href: "/admin/reviews",
-        icon: Star,
-    },
-    {
-        label: "Messages",
-        href: "/admin/messages",
-        icon: MessageSquare,
-    },
-    {
-        label: "Settings",
-        href: "/admin/settings",
-        icon: Settings,
-    },
-];
+    { key: "overview", href: "/admin", icon: LayoutDashboard },
+    { key: "orders", href: "/admin/orders", icon: ShoppingBag },
+    { key: "products", href: "/admin/products", icon: Package },
+    { key: "categories", href: "/admin/categories", icon: Tags },
+    { key: "bundles", href: "/admin/bundles", icon: Layers },
+    { key: "users", href: "/admin/users", icon: Users },
+    { key: "reviews", href: "/admin/reviews", icon: Star },
+    { key: "messages", href: "/admin/messages", icon: MessageSquare },
+    { key: "settings", href: "/admin/settings", icon: Settings },
+] as const;
 
 export default function Sidebar() {
     const pathname = usePathname();
+    const router = useRouter();
+    const { logout } = useAuth();
+    const locale = useLocale();
+    const isArabic = locale === "ar";
+    const t = useTranslations("Admin.Layout");
 
     return (
-        <aside className={styles.sidebar}>
+        <aside className={styles.sidebar} dir={isArabic ? "rtl" : "ltr"}>
             <div className={styles.logo}>
                 <span>MOODS</span>
-                <small>ADMIN PANEL</small>
+                <small>{t("panelSubtitle")}</small>
             </div>
 
             <nav className={styles.navigation}>
-                <span className={styles.navLabel}>
-                    MENU
-                </span>
+                <span className={styles.navLabel}>{t("menuLabel")}</span>
 
                 {navigationItems.map((item) => {
                     const Icon = item.icon;
@@ -91,24 +60,26 @@ export default function Sidebar() {
                         <Link
                             key={item.href}
                             href={item.href}
-                            className={`${styles.navItem} ${isActive ? styles.active : ""
-                                }`}
+                            className={`${styles.navItem} ${
+                                isActive ? styles.active : ""
+                            }`}
                         >
                             <Icon size={20} />
-                            <span>{item.label}</span>
+                            <span>{t(`nav.${item.key}`)}</span>
                         </Link>
                     );
                 })}
             </nav>
 
             <div className={styles.sidebarFooter}>
-                <span>MOODS Restaurant</span>
-                <small>Management System</small>
+                <span>{t("footerBrand")}</span>
+                <small>{t("footerSystem")}</small>
 
-                <Link href="/" className={styles.backToSite}>
-                    <ArrowLeft size={17} />
-                    <span>Back to Website</span>
-                </Link>
+                <button type="button" className={styles.logout}
+                    onClick={() => { logout(); router.replace("/login"); }}>
+                    <LogOut size={17} />
+                    <span>{t("logout")}</span>
+                </button>
             </div>
         </aside>
     );

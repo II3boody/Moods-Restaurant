@@ -124,3 +124,28 @@ def test_bilingual_content():
         assert any(o["name_ar"] == "عرض الكباب" for o in home["offers"])
         if home["popular_products"]:
             assert "name_ar" in home["popular_products"][0]
+
+
+def test_saved_addresses():
+    with TestClient(app) as c:
+        r = c.post("/api/v1/auth/register", json={
+            "full_name": "Saved Places", "email": "saved@test.com", "password": "Passw0rd!"})
+        assert r.status_code == 201
+        user = login(c, "saved@test.com", "Passw0rd!")
+
+        assert c.get("/api/v1/addresses", headers=user).json() == []
+        home = c.post("/api/v1/addresses", headers=user, json={
+            "label": "البيت", "address": "قنا، شارع الجمهورية", "phone": "01000000000",
+            "latitude": 26.1642, "longitude": 32.7267}).json()
+        assert home["is_default"] is True  # أول مكان يبقى الأساسي
+
+        work = c.post("/api/v1/addresses", headers=user, json={
+            "label": "الشغل", "address": "قنا، الكورنيش", "phone": "01111111111",
+            "is_default": True}).json()
+        rows = c.get("/api/v1/addresses", headers=user).json()
+        assert [r["label"] for r in rows] == ["الشغل", "البيت"]
+        assert sum(r["is_default"] for r in rows) == 1
+
+        assert c.delete(f"/api/v1/addresses/{work['id']}", headers=user).status_code == 200
+        rows = c.get("/api/v1/addresses", headers=user).json()
+        assert len(rows) == 1 and rows[0]["is_default"] is True

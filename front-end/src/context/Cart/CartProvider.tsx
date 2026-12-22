@@ -41,6 +41,9 @@ export default function CartProvider({ children }: CartProviderProps) {
     const previousUserIdRef = useRef(user?.id ?? null);
     const mutationQueueRef = useRef<Promise<void>>(Promise.resolve());
 
+    const serverRef = useRef<CartData | null>(null);
+    const pendingRef = useRef(0);
+
     useEffect(() => {
         const currentUserId = user?.id ?? null;
 
@@ -48,6 +51,8 @@ export default function CartProvider({ children }: CartProviderProps) {
             authSessionRef.current++;
             requestIdRef.current++;
             previousUserIdRef.current = currentUserId;
+            serverRef.current = null;
+            pendingRef.current = 0;
             setCartData(null);
         }
     }, [user?.id]);
@@ -58,7 +63,9 @@ export default function CartProvider({ children }: CartProviderProps) {
     ) => {
         if (sessionId !== authSessionRef.current) return;
 
-        setCartData(data);
+        serverRef.current = data;
+        // While taps are still being sent, the screen is ahead of the server
+        if (!pendingRef.current) setCartData(data);
     }, []);
 
     const effectiveCartData = isAuthenticated ? cartData : null;
@@ -78,22 +85,53 @@ export default function CartProvider({ children }: CartProviderProps) {
         updateCartState(data, sessionId);
     }, [isAuthenticated, isLoading, updateCartState]);
 
-    const runCartMutation = useCallback((mutation: (accessToken: string) => Promise<CartData>) => {
+    // Show the change right away, then send it in order in the background
+    const runCartMutation = useCallback((
+        mutation: (accessToken: string) => Promise<CartData>,
+        optimistic?: (items: CartItem[]) => CartItem[]
+    ) => {
         requestIdRef.current++;
 
         const accessToken = getRequiredAccessToken();
         const sessionId = authSessionRef.current;
+        pendingRef.current++;
+
+        if (optimistic) {
+            setCartData((current) => {
+                const base = current ?? { items: [], subtotal: 0, discount: 0, total: 0, items_count: 0 };
+                const items = optimistic(base.items);
+                const sum = (list: CartItem[]) => list.reduce((n, i) => n + i.line_total, 0);
+                const count = (list: CartItem[]) => list.reduce((n, i) => n + i.quantity, 0);
+                const delta = sum(items) - sum(base.items);
+
+                return {
+                    ...base,
+                    items,
+                    subtotal: base.subtotal + delta,
+                    total: base.total + delta,
+                    items_count: base.items_count + count(items) - count(base.items),
+                };
+            });
+        }
 
         const task = mutationQueueRef.current.then(async () => {
-            if (sessionId !== authSessionRef.current)
-                return;
-            requestIdRef.current++;
+            if (sessionId !== authSessionRef.current) return;
 
-            const data = await mutation(accessToken);
-
-            requestIdRef.current++;
-
-            updateCartState(data, sessionId);
+            try {
+                const data = await mutation(accessToken);
+                if (sessionId !== authSessionRef.current) return;
+                requestIdRef.current++;
+                pendingRef.current--;
+                updateCartState(data, sessionId);
+            } catch (error) {
+                if (sessionId === authSessionRef.current) {
+                    pendingRef.current--;
+                    // Put the screen back to what the server really has
+                    const data = await getCart(accessToken).catch(() => serverRef.current);
+                    if (data) updateCartState(data, sessionId);
+                }
+                throw error;
+            }
         });
 
         mutationQueueRef.current = task.then(
@@ -104,17 +142,30 @@ export default function CartProvider({ children }: CartProviderProps) {
         return task;
     }, [updateCartState]);
 
+    // A just-added item has a temporary (negative) id until the server answers
+    const realId = (itemId: number) => {
+        if (itemId > 0) return itemId;
+        const found = serverRef.current?.items.find((i) => i.product?.id === -itemId);
+        if (!found) throw new Error("Cart item was not saved");
+        return found.id;
+    };
+
     const addToCart = useCallback((
         product: Product,
         quantity: number = 1
     ) => {
-        return runCartMutation((accessToken) =>
-            addCartItem(accessToken, {
-                product_id: product.id,
-                quantity,
-            })
+        return runCartMutation(
+            (accessToken) => addCartItem(accessToken, { product_id: product.id, quantity }),
+            (items) => items.some((i) => i.product?.id === product.id)
+                ? items.map((i) => i.product?.id === product.id
+                    ? { ...i, quantity: i.quantity + quantity, line_total: i.line_total + product.price * quantity }
+                    : i)
+                : [...items, { id: -product.id, product, bundle: null, quantity, line_total: product.price * quantity }]
         );
     }, [runCartMutation]);
+
+    // Resolves once every queued cart change has reached the server
+    const flushCart = useCallback(() => mutationQueueRef.current, []);
 
     const addBundleToCart = useCallback((
         bundleId: number,
@@ -129,8 +180,9 @@ export default function CartProvider({ children }: CartProviderProps) {
     }, [runCartMutation]);
 
     const removeFromCart = useCallback((itemId: number) => {
-        return runCartMutation((accessToken) =>
-            removeCartItem(accessToken, itemId)
+        return runCartMutation(
+            (accessToken) => removeCartItem(accessToken, realId(itemId)),
+            (items) => items.filter((i) => i.id !== itemId)
         );
     }, [runCartMutation]);
 
@@ -140,8 +192,11 @@ export default function CartProvider({ children }: CartProviderProps) {
     ) => {
         if (quantity < 1) return Promise.resolve();
 
-        return runCartMutation((accessToken) =>
-            updateCartItem(accessToken, itemId, quantity)
+        return runCartMutation(
+            (accessToken) => updateCartItem(accessToken, realId(itemId), quantity),
+            (items) => items.map((i) => i.id === itemId
+                ? { ...i, quantity, line_total: (i.line_total / i.quantity) * quantity }
+                : i)
         );
     }, [runCartMutation]);
 
@@ -172,6 +227,7 @@ export default function CartProvider({ children }: CartProviderProps) {
         removeFromCart,
         updateQuantity,
         clearCart,
+        flushCart,
         refreshCart,
     }), [
         cartItems,

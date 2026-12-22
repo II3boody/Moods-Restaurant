@@ -5,6 +5,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { UserRound, ShoppingBag } from "lucide-react";
 import useAuth from "@/context/Auth/useAuth";
+import useCart from "@/context/Cart/useCart";
 import LanguageSwitcher from "../LanguageSwitcher/LanguageSwitcher";
 import Image from "next/image";
 
@@ -19,6 +20,8 @@ export default function Navbar() {
     const t = useTranslations("Navbar");
     const pathname = usePathname();
     const { user, isAuthenticated } = useAuth();
+    const { cartData } = useCart();
+    const cartCount = cartData?.items_count ?? 0;
 
     const isAdmin = Boolean(
         isAuthenticated &&
@@ -102,9 +105,18 @@ export default function Navbar() {
                     <Link
                         href="/cart"
                         className="relative rounded-ctl p-2 transition-colors hover:bg-ink-3"
-                        aria-label="Cart"
+                        aria-label={cartCount > 0 ? `${t("cart")} (${cartCount})` : t("cart")}
+                        title={t("cart")}
                     >
-                        <ShoppingBag size={20} />
+                        <ShoppingBag size={20} className={cartCount > 0 ? "text-flame" : undefined} />
+                        {cartCount > 0 && (
+                            <span
+                                aria-hidden="true"
+                                className="absolute -end-0.5 -top-0.5 grid min-h-[18px] min-w-[18px] place-items-center rounded-full bg-flame px-1 text-[0.65rem] font-extrabold text-ink ring-2 ring-ink"
+                            >
+                                {cartCount}
+                            </span>
+                        )}
                     </Link>
                 </div>
             </div>

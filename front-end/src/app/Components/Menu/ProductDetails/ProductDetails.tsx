@@ -6,14 +6,23 @@ import { useTranslations } from "next-intl";
 import {
     ArrowLeft,
     ArrowRight,
+    Banknote,
     Check,
-    Minus,
-    Plus,
-    ShoppingCart,
+    Flame,
+    Loader2,
+    ShoppingBag,
+    SlidersHorizontal,
+    Sparkles,
+    UserRound,
+    UtensilsCrossed,
 } from "lucide-react";
 import type { Product } from "@/types/home";
+import useAuth from "@/context/Auth/useAuth";
 import useCart from "@/context/Cart/useCart";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
+import { imageSrc } from "@/services/products";
+import { currencyLabel, formatMoney, formatNumber } from "@/lib/format";
+import QuantityStepper from "@/app/Components/Cart/QuantityStepper";
 import styles from "./ProductDetails.module.scss";
 
 type ProductDetailsProps = {
@@ -21,19 +30,21 @@ type ProductDetailsProps = {
     locale: string;
 };
 
-const MAX_QUANTITY = 99;
+/** The backend caps a cart line at 50 pieces. */
+const MAX_QUANTITY = 50;
 
-export default function ProductDetails({
-    product,
-    locale,
-}: ProductDetailsProps) {
+export default function ProductDetails({ product, locale }: ProductDetailsProps) {
     const t = useTranslations("ProductDetails");
     const isArabic = locale === "ar";
     const router = useRouter();
-    const { addToCart } = useCart();
+    const { isAuthenticated, isLoading: authLoading } = useAuth();
+    const { addToCart, cartItems } = useCart();
 
     const [quantity, setQuantity] = useState(1);
+    const [adding, setAdding] = useState(false);
     const [added, setAdded] = useState(false);
+    const [failed, setFailed] = useState(false);
+    const [imageFailed, setImageFailed] = useState(false);
     const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     useEffect(() => {
@@ -50,15 +61,31 @@ export default function ProductDetails({
         ? product.details_ar || product.details
         : product.details;
 
-    const imageUrl = product.image?.startsWith("https://")
-        ? product.image
-        : null;
+    // Uploaded images come back as "/api/..." paths, not full URLs —
+    // resolve them the same way the menu card does.
+    const resolvedImage = imageSrc(product.image);
+    let imageUrl: string | null = null;
+    if (resolvedImage) {
+        try {
+            const url = new URL(resolvedImage);
+            if (url.protocol === "https:" || url.protocol === "http:") {
+                imageUrl = url.toString();
+            }
+        } catch {
+            imageUrl = null;
+        }
+    }
 
-    const currency = isArabic ? "جنيه" : "EGP";
-    const formatNumber = (value: number) =>
-        value.toLocaleString(isArabic ? "ar-EG" : "en-US");
-
+    const inCartQuantity =
+        cartItems.find((item) => item.product?.id === product.id)?.quantity ?? 0;
+    const remaining = Math.max(0, MAX_QUANTITY - inCartQuantity);
+    const maxReached = isAuthenticated && remaining === 0;
     const total = product.price * quantity;
+
+    // Keep the chosen quantity inside what can still be added.
+    useEffect(() => {
+        if (remaining > 0 && quantity > remaining) setQuantity(remaining);
+    }, [quantity, remaining]);
 
     const handleGoBack = () => {
         if (window.history.length > 1) {
@@ -68,111 +95,229 @@ export default function ProductDetails({
         }
     };
 
-    const decreaseQuantity = () =>
-        setQuantity((prev) => Math.max(1, prev - 1));
-
-    const increaseQuantity = () =>
-        setQuantity((prev) => Math.min(MAX_QUANTITY, prev + 1));
-
-    const handleAddToCart = () => {
-        addToCart(product, quantity);
-        setAdded(true);
-        setQuantity(1);
-
-        if (timerRef.current) clearTimeout(timerRef.current);
-        timerRef.current = setTimeout(() => setAdded(false), 1800);
+    const changeQuantity = (next: number) => {
+        setAdded(false);
+        setFailed(false);
+        setQuantity(Math.min(Math.max(1, next), Math.max(1, remaining)));
     };
+
+    const handleAddToCart = async () => {
+        if (authLoading || adding || maxReached) return;
+        if (!isAuthenticated) {
+            router.push("/login");
+            return;
+        }
+
+        setAdding(true);
+        setFailed(false);
+        try {
+            await addToCart(product, quantity);
+            setAdded(true);
+            setQuantity(1);
+            if (timerRef.current) clearTimeout(timerRef.current);
+            timerRef.current = setTimeout(() => setAdded(false), 6000);
+        } catch {
+            setFailed(true);
+        } finally {
+            setAdding(false);
+        }
+    };
+
+    const BackArrow = isArabic ? ArrowRight : ArrowLeft;
+    const ForwardArrow = isArabic ? ArrowLeft : ArrowRight;
 
     return (
         <section className={styles.section}>
-            <button
-                type="button"
-                onClick={handleGoBack}
-                className={styles.backButton}
-            >
-                {isArabic ? <ArrowRight size={19} /> : <ArrowLeft size={19} />}
-                {t("backToMenu")}
-            </button>
+            <div className={styles.shell}>
+                <button type="button" onClick={handleGoBack} className={styles.backButton}>
+                    <BackArrow size={18} />
+                    {t("backToMenu")}
+                </button>
 
-            <div className={styles.container}>
-                <div className={styles.imageWrapper}>
-                    {imageUrl ? (
-                        <Image
-                            src={imageUrl}
-                            alt={name}
-                            fill
-                            priority
-                            sizes="(max-width: 700px) 100vw, 50vw"
-                            className={styles.image}
-                        />
-                    ) : (
-                        <div className={styles.imagePlaceholder}>MOODS</div>
-                    )}
-                </div>
+                <div className={styles.container}>
+                    <div className={styles.imageWrapper}>
+                        {imageUrl && !imageFailed ? (
+                            <Image
+                                src={imageUrl}
+                                alt={name}
+                                fill
+                                priority
+                                unoptimized={Boolean(product.image?.startsWith("/"))}
+                                sizes="(max-width: 860px) 100vw, 52vw"
+                                className={styles.image}
+                                onError={() => setImageFailed(true)}
+                            />
+                        ) : (
+                            <div className={styles.imagePlaceholder}>
+                                <UtensilsCrossed size={44} />
+                                <span>MOODS</span>
+                            </div>
+                        )}
 
-                <div className={styles.info}>
-                    <span className={styles.eyebrow}>{t("eyebrow")}</span>
+                        <div className={styles.badges}>
+                            {product.is_popular && (
+                                <span className={`${styles.badge} ${styles.badgeFlame}`}>
+                                    <Flame size={14} />
+                                    {t("popular")}
+                                </span>
+                            )}
+                            {product.is_recommended && (
+                                <span className={`${styles.badge} ${styles.badgeInk}`}>
+                                    <Sparkles size={14} />
+                                    {t("recommended")}
+                                </span>
+                            )}
+                        </div>
 
-                    <h1 className={styles.title}>{name}</h1>
-
-                    {description && (
-                        <p className={styles.description}>{description}</p>
-                    )}
-
-                    {details && <p className={styles.details}>{details}</p>}
-
-                    <div className={styles.price}>
-                        {formatNumber(product.price)}
-                        <span>{currency}</span>
+                        <span className={styles.availability}>
+                            <span className={styles.availabilityDot} aria-hidden="true" />
+                            {t("available")}
+                        </span>
                     </div>
 
-                    <div className={styles.actions}>
-                        <div className={styles.quantityControl}>
+                    <div className={styles.info}>
+                        <span className={styles.eyebrow}>{t("eyebrow")}</span>
+
+                        <h1 className={styles.title}>{name}</h1>
+
+                        {description && <p className={styles.description}>{description}</p>}
+
+                        {details && (
+                            <div className={styles.details}>
+                                <h2>{t("detailsTitle")}</h2>
+                                <p>{details}</p>
+                            </div>
+                        )}
+
+                        <div className={styles.priceRow}>
+                            <div className={styles.price}>
+                                {formatNumber(product.price, isArabic)}
+                                <span>{currencyLabel(isArabic)}</span>
+                            </div>
+                            {quantity > 1 && (
+                                <p className={styles.totalPreview} aria-live="polite">
+                                    {t("total")}:{" "}
+                                    <strong>{formatMoney(total, isArabic)}</strong>
+                                </p>
+                            )}
+                        </div>
+
+                        {inCartQuantity > 0 && (
+                            <div className={styles.inCartBanner} role="status">
+                                <ShoppingBag size={18} />
+                                <span>
+                                    {t("inCart", {
+                                        count: formatNumber(inCartQuantity, isArabic),
+                                    })}
+                                </span>
+                                <Link href="/cart" className={styles.inCartLink}>
+                                    {t("viewCart")}
+                                    <ForwardArrow size={15} />
+                                </Link>
+                            </div>
+                        )}
+
+                        <div className={styles.actions}>
+                            <div className={styles.quantityField}>
+                                <span className={styles.quantityLabel}>
+                                    {t("quantity")}
+                                </span>
+                                <QuantityStepper
+                                    value={quantity}
+                                    onDecrease={() => changeQuantity(quantity - 1)}
+                                    onIncrease={() => changeQuantity(quantity + 1)}
+                                    decreaseLabel={t("decreaseQuantity")}
+                                    increaseLabel={t("increaseQuantity")}
+                                    isArabic={isArabic}
+                                    variant="flame"
+                                    size="lg"
+                                    decreaseDisabled={quantity <= 1 || adding}
+                                    increaseDisabled={
+                                        adding || maxReached || quantity >= remaining
+                                    }
+                                />
+                            </div>
+
                             <button
                                 type="button"
-                                onClick={decreaseQuantity}
-                                disabled={quantity <= 1}
-                                aria-label={t("decreaseQuantity")}
+                                className={`${styles.addToCartButton} ${added ? styles.added : ""}`}
+                                onClick={handleAddToCart}
+                                disabled={authLoading || adding || maxReached}
                             >
-                                <Minus size={17} />
-                            </button>
-
-                            <span aria-live="polite">{quantity}</span>
-
-                            <button
-                                type="button"
-                                onClick={increaseQuantity}
-                                disabled={quantity >= MAX_QUANTITY}
-                                aria-label={t("increaseQuantity")}
-                            >
-                                <Plus size={17} />
+                                <span className={styles.addToCartLabel}>
+                                    {adding ? (
+                                        <Loader2 size={20} className={styles.spinner} />
+                                    ) : added ? (
+                                        <Check size={20} />
+                                    ) : !isAuthenticated && !authLoading ? (
+                                        <UserRound size={20} />
+                                    ) : (
+                                        <ShoppingBag size={20} />
+                                    )}
+                                    {adding
+                                        ? t("adding")
+                                        : added
+                                          ? t("added")
+                                          : !isAuthenticated && !authLoading
+                                            ? t("loginToAdd")
+                                            : t("addToCart")}
+                                </span>
+                                {!adding && !added && isAuthenticated && (
+                                    <em className={styles.addToCartTotal}>
+                                        {formatMoney(total, isArabic)}
+                                    </em>
+                                )}
                             </button>
                         </div>
 
-                        <button
-                            type="button"
-                            className={`${styles.addToCartButton} ${added ? styles.added : ""
-                                }`}
-                            onClick={handleAddToCart}
-                        >
-                            {added ? (
-                                <Check size={19} />
-                            ) : (
-                                <ShoppingCart size={19} />
-                            )}
-                            <span>
-                                {added
-                                    ? isArabic
-                                        ? "تمت الإضافة"
-                                        : "Added"
-                                    : t("addToCart")}
-                            </span>
-                            {!added && quantity > 1 && (
-                                <em className={styles.total}>
-                                    {formatNumber(total)} {currency}
-                                </em>
-                            )}
-                        </button>
+                        {maxReached && (
+                            <p className={styles.notice} role="status">
+                                {t("maxReached", {
+                                    count: formatNumber(MAX_QUANTITY, isArabic),
+                                })}
+                            </p>
+                        )}
+
+                        {failed && (
+                            <p className={styles.error} role="alert">
+                                {t("addFailed")}
+                            </p>
+                        )}
+
+                        {added && (
+                            <div className={styles.successPanel} role="status">
+                                <span className={styles.successIcon}>
+                                    <Check size={18} />
+                                </span>
+                                <div className={styles.successText}>
+                                    <strong>{t("added")}</strong>
+                                    <span>{t("addedHint")}</span>
+                                </div>
+                                <div className={styles.successActions}>
+                                    <Link href="/cart" className={styles.successPrimary}>
+                                        {t("viewCart")}
+                                    </Link>
+                                    <Link href="/menu" className={styles.successGhost}>
+                                        {t("continueBrowsing")}
+                                    </Link>
+                                </div>
+                            </div>
+                        )}
+
+                        <ul className={styles.perks}>
+                            <li>
+                                <span className={styles.perkIcon}>
+                                    <Banknote size={17} />
+                                </span>
+                                {t("cashOnDelivery")}
+                            </li>
+                            <li>
+                                <span className={styles.perkIcon}>
+                                    <SlidersHorizontal size={17} />
+                                </span>
+                                {t("editAnytime")}
+                            </li>
+                        </ul>
                     </div>
                 </div>
             </div>
