@@ -55,6 +55,11 @@ class User(Base):
     role: Mapped[Role] = mapped_column(_enum(Role), default=Role.customer)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    # كود تأكيد تغيير كلمة السر (OTP بيتبعت على الإيميل)
+    password_otp_hash: Mapped[str | None] = mapped_column(String(64))
+    password_otp_expires_at: Mapped[datetime | None] = mapped_column(DateTime)
+    password_otp_sent_at: Mapped[datetime | None] = mapped_column(DateTime)
+    password_otp_attempts: Mapped[int] = mapped_column(Integer, default=0)
 
 
 class UserAddress(Base):

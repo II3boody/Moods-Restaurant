@@ -43,6 +43,7 @@ class UserOut(ORM):
 
 class UserUpdate(BaseModel):
     full_name: str | None = Field(default=None, min_length=2, max_length=120)
+    email: EmailStr | None = None
     phone: str | None = Field(default=None, max_length=30)
 
 
@@ -66,8 +67,15 @@ class ResetPasswordIn(BaseModel):
 
 
 class ChangePasswordIn(BaseModel):
-    old_password: str
+    # تغيير كلمة السر لازم بكود OTP بيتبعت على إيميل الحساب
+    otp: str = Field(pattern=r"^\d{6}$")
     new_password: str = Field(min_length=8, max_length=72)
+
+
+class OtpSentOut(BaseModel):
+    message: str
+    email_hint: str
+    expires_in_seconds: int
 
 
 class AdminCreateIn(RegisterIn):

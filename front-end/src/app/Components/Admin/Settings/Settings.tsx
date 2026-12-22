@@ -37,12 +37,16 @@ export default function Settings() {
     const authed = useAuthed();
 
     const [fullName, setFullName] = useState("");
+    const [email, setEmail] = useState("");
     const [phone, setPhone] = useState("");
     const [savingProfile, setSavingProfile] = useState(false);
     const [profileMessage, setProfileMessage] = useState("");
     const [profileError, setProfileError] = useState("");
 
-    const [oldPassword, setOldPassword] = useState("");
+    const [otp, setOtp] = useState("");
+    const [otpSentTo, setOtpSentTo] = useState("");
+    const [sendingOtp, setSendingOtp] = useState(false);
+    const [resendIn, setResendIn] = useState(0);
     const [newPassword, setNewPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
     const [savingPassword, setSavingPassword] = useState(false);
@@ -59,8 +63,15 @@ export default function Settings() {
     const [displaySaved, setDisplaySaved] = useState(false);
 
     useEffect(() => {
+        if (resendIn <= 0) return;
+        const timer = setTimeout(() => setResendIn((value) => value - 1), 1000);
+        return () => clearTimeout(timer);
+    }, [resendIn]);
+
+    useEffect(() => {
         if (user) {
             setFullName(user.full_name ?? "");
+            setEmail(user.email ?? "");
             setPhone(user.phone ?? "");
         }
     }, [user]);
@@ -83,7 +94,11 @@ export default function Settings() {
             await authed((token) =>
                 api.patch(
                     "/auth/me",
-                    { full_name: fullName.trim(), phone: phone.trim() || null },
+                    {
+                        full_name: fullName.trim(),
+                        email: email.trim(),
+                        phone: phone.trim() || null,
+                    },
                     { headers: { Authorization: `Bearer ${token}` } }
                 )
             );
@@ -96,11 +111,46 @@ export default function Settings() {
         }
     };
 
+    const requestOtp = async () => {
+        if (sendingOtp || resendIn > 0) return;
+        setSendingOtp(true);
+        setPasswordMessage("");
+        setPasswordError("");
+        try {
+            const { data } = await authed((token) =>
+                api.post<{ email_hint: string }>(
+                    "/auth/change-password/request-otp",
+                    null,
+                    { headers: { Authorization: `Bearer ${token}` } }
+                )
+            );
+            setOtpSentTo(data.email_hint);
+            setResendIn(60);
+            setPasswordMessage(
+                ar
+                    ? `بعتنا كود من 6 أرقام على ${data.email_hint}، صالح 10 دقايق.`
+                    : `We sent a 6-digit code to ${data.email_hint}. It is valid for 10 minutes.`
+            );
+        } catch (error) {
+            setPasswordError(apiError(error));
+        } finally {
+            setSendingOtp(false);
+        }
+    };
+
     const savePassword = async (event: FormEvent) => {
         event.preventDefault();
         if (savingPassword) return;
         setPasswordMessage("");
         setPasswordError("");
+        if (!/^\d{6}$/.test(otp.trim())) {
+            setPasswordError(
+                ar
+                    ? "اكتب الكود اللي وصلك على الإيميل (6 أرقام)."
+                    : "Enter the 6-digit code we emailed you."
+            );
+            return;
+        }
         if (newPassword.length < 8) {
             setPasswordError(
                 ar
@@ -122,11 +172,12 @@ export default function Settings() {
             await authed((token) =>
                 api.post(
                     "/auth/change-password",
-                    { old_password: oldPassword, new_password: newPassword },
+                    { otp: otp.trim(), new_password: newPassword },
                     { headers: { Authorization: `Bearer ${token}` } }
                 )
             );
-            setOldPassword("");
+            setOtp("");
+            setOtpSentTo("");
             setNewPassword("");
             setConfirmPassword("");
             setPasswordMessage(
@@ -261,13 +312,24 @@ export default function Settings() {
                             />
                         </label>
                     </div>
+                    <label className={label}>
+                        {ar ? "الإيميل" : "Email"}
+                        <input
+                            className="input mt-1.5"
+                            type="email"
+                            dir="ltr"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            required
+                            autoComplete="email"
+                        />
+                        <span className="mt-1 block text-xs font-semibold text-[#786C60]">
+                            {ar
+                                ? "ده الإيميل اللي بيوصله كود تغيير كلمة السر، خليه إيميل حقيقي بتفتحه."
+                                : "Password change codes are sent here, so keep it a real inbox you open."}
+                        </span>
+                    </label>
                     <dl className="grid gap-4 text-sm sm:grid-cols-2">
-                        <div>
-                            <dt className="font-bold">{ar ? "الإيميل" : "Email"}</dt>
-                            <dd className="mt-1 text-[#786C60]" dir="auto">
-                                {user?.email || "—"}
-                            </dd>
-                        </div>
                         <div>
                             <dt className="font-bold">{ar ? "الصلاحية" : "Role"}</dt>
                             <dd className="mt-1 text-[#786C60]">{user?.role || "—"}</dd>
@@ -286,18 +348,49 @@ export default function Settings() {
                 {sectionTitle(
                     <KeyRound size={19} />,
                     ar ? "كلمة السر" : "Password",
-                    ar ? "غيّر كلمة سر دخولك للداشبورد." : "Change the password you sign in with."
+                    ar ? "بنبعتلك كود تأكيد على إيميلك الأول، وبعدين تغيّرها." : "We email you a confirmation code first, then you set the new password."
                 )}
                 <form onSubmit={savePassword} className="mt-5 space-y-4">
+                    <div className="flex flex-wrap items-center gap-3">
+                        <button
+                            type="button"
+                            onClick={requestOtp}
+                            disabled={sendingOtp || resendIn > 0}
+                            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#14110F] px-5 text-sm font-extrabold text-[#FBB04D] transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            {sendingOtp && <Loader2 size={17} className="animate-spin" />}
+                            {otpSentTo
+                                ? resendIn > 0
+                                    ? ar
+                                        ? `ابعت كود جديد بعد ${resendIn} ثانية`
+                                        : `Resend code in ${resendIn}s`
+                                    : ar
+                                      ? "ابعت كود جديد"
+                                      : "Send a new code"
+                                : ar
+                                  ? "ابعتلي كود التأكيد"
+                                  : "Email me a code"}
+                        </button>
+                        <span className="text-sm text-[#786C60]">
+                            {ar
+                                ? `الكود بيتبعت على إيميل حسابك (${user?.email ?? ""}).`
+                                : `The code goes to your account email (${user?.email ?? ""}).`}
+                        </span>
+                    </div>
+
                     <label className={label}>
-                        {ar ? "كلمة السر الحالية" : "Current password"}
+                        {ar ? "كود التأكيد (OTP)" : "Confirmation code (OTP)"}
                         <input
-                            className="input mt-1.5"
-                            type="password"
-                            value={oldPassword}
-                            onChange={(e) => setOldPassword(e.target.value)}
+                            className="input mt-1.5 text-center text-lg font-extrabold tracking-[0.4em]"
+                            value={otp}
+                            onChange={(e) =>
+                                setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
+                            }
+                            inputMode="numeric"
+                            autoComplete="one-time-code"
+                            placeholder="------"
+                            dir="ltr"
                             required
-                            autoComplete="current-password"
                         />
                     </label>
                     <div className="grid gap-4 sm:grid-cols-2">
