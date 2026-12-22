@@ -548,3 +548,27 @@ class SiteSettingsOut(BaseModel):
 class SiteSettingsUpdate(BaseModel):
     delivery_fee: float = Field(ge=0, le=10000)
     orders_email: EmailStr | None = None
+
+
+
+# ---------- Notifications ----------
+class NotificationOut(ORM):
+    id: int
+    type: str
+    title: str
+    body: str | None
+    link: str
+    entity_id: int | None
+    is_read: bool
+    created_at: datetime
+
+
+class NotificationCountsOut(BaseModel):
+    total: int
+    orders: int
+    reviews: int
+    messages: int
+    complaints: int
+    pending_orders: int
+    pending_reviews: int
+    unread_messages: int

@@ -427,7 +427,8 @@ export default function Settings() {
                 </form>
             </section>
 
-            {/* Restaurant: delivery fee + where order emails go */}
+            {/* Restaurant: delivery fee + where order emails go (super admin) */}
+            {user?.role === "super_admin" && (
             <section className={`${card} lg:col-span-2`}>
                 {sectionTitle(
                     <Store size={19} />,
@@ -480,6 +481,7 @@ export default function Settings() {
                     </button>
                 </form>
             </section>
+            )}
 
             {/* Display */}
             <section className={`${card} lg:col-span-2`}>

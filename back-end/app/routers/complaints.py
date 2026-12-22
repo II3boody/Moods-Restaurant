@@ -4,6 +4,7 @@ from sqlalchemy import func, select
 from app.core.deps import DB, AdminUser, CurrentUser
 from app.models import Complaint, ComplaintStatus, Order
 from app.schemas import ComplaintIn, ComplaintOut, ComplaintUpdate, Page
+from app.services.notifications import notify
 
 router = APIRouter(prefix="/complaints", tags=["Complaints"])
 
@@ -16,6 +17,10 @@ def create_complaint(data: ComplaintIn, db: DB, user: CurrentUser):
             raise HTTPException(400, "Order not found")
     complaint = Complaint(user_id=user.id, **data.model_dump())
     db.add(complaint)
+    db.flush()
+    notify(db, "complaint", f"New complaint: {data.subject}",
+           f"{user.full_name}: {data.message[:120]}",
+           "/admin/messages", complaint.id)
     db.commit()
     db.refresh(complaint)
     return complaint

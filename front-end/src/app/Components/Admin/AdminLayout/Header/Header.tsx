@@ -3,6 +3,7 @@
 import { Menu, Store } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
+import NotificationsBell from "./NotificationsBell";
 import styles from "./Header.module.scss";
 
 const pageTitleKeys: Record<string, string> = {
@@ -17,7 +18,17 @@ const pageTitleKeys: Record<string, string> = {
     "/admin/settings": "settings",
 };
 
-export default function Header({ onOpenMenu }: { onOpenMenu: () => void }) {
+type HeaderProps = {
+    onOpenMenu: () => void;
+    unreadNotifications: number;
+    onCountsChanged: () => void;
+};
+
+export default function Header({
+    onOpenMenu,
+    unreadNotifications,
+    onCountsChanged,
+}: HeaderProps) {
     const pathname = usePathname();
     const locale = useLocale();
     const isArabic = locale === "ar";
@@ -44,6 +55,11 @@ export default function Header({ onOpenMenu }: { onOpenMenu: () => void }) {
             </div>
 
             <div className={styles.headerActions}>
+                <NotificationsBell
+                    ar={isArabic}
+                    unread={unreadNotifications}
+                    onCountsChanged={onCountsChanged}
+                />
                 <Link
                     href="/"
                     className={styles.backToSite}

@@ -16,6 +16,7 @@ import {
     type Role,
 } from "@/services/admin-pages";
 import { FilterTabs, ListState, PageHeader, Pagination, dateTime } from "../AdminUI";
+import { readAdminCache } from "@/lib/admin-cache";
 
 const PAGE_SIZE = 15;
 type RoleFilter = Role | "all";
@@ -30,7 +31,9 @@ export default function Users() {
     const [search, setSearch] = useState("");
     const [query, setQuery] = useState("");
     const [page, setPage] = useState(1);
-    const [data, setData] = useState<Page<AdminUser> | null>(null);
+    const [data, setData] = useState<Page<AdminUser> | null>(() =>
+        readAdminCache<Page<AdminUser>>("users:all::1")
+    );
     const [failed, setFailed] = useState(false);
     const [reload, setReload] = useState(0);
     const [busyId, setBusyId] = useState<number | null>(null);

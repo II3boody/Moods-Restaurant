@@ -29,14 +29,21 @@ export type RecentOrder = {
     created_at: string;
 };
 
-export async function getOverviewData(accessToken: string) {
+export async function getOverviewData(accessToken: string, isSuperAdmin = true) {
     const config = { headers: { Authorization: `Bearer ${accessToken}` } };
 
+    // Charts are super-admin only; a regular admin gets stats + recent orders.
     const [stats, overview, orders] = await Promise.all([
         api.get<AdminStats>("/admin/stats", config),
-        api.get<AdminOverview>("/admin/overview", config),
+        isSuperAdmin
+            ? api.get<AdminOverview>("/admin/overview", config)
+            : Promise.resolve(null),
         api.get<{ items: RecentOrder[] }>("/orders?size=6", config),
     ]);
 
-    return { stats: stats.data, overview: overview.data, orders: orders.data.items };
+    return {
+        stats: stats.data,
+        overview: overview?.data ?? null,
+        orders: orders.data.items,
+    };
 }

@@ -204,3 +204,22 @@
         transition: none;
     }
 }
+
+.navBadge {
+    margin-inline-start: auto;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: #dc2626;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 800;
+}
+
+.active .navBadge {
+    background: #14110f;
+    color: #fbb04d;
+}

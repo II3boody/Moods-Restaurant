@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.core.deps import DB, AdminUser
+from app.core.deps import DB, AdminUser, SuperAdminUser
 from app.schemas import PublicSettingsOut, SiteSettingsOut, SiteSettingsUpdate
 from app.services.site_settings import (
     DELIVERY_FEE_KEY,
@@ -30,7 +30,7 @@ def admin_settings(db: DB, _: AdminUser):
 
 @router.patch("/admin/settings", response_model=SiteSettingsOut,
               summary="Update delivery fee and orders email (admin)")
-def update_admin_settings(data: SiteSettingsUpdate, db: DB, _: AdminUser):
+def update_admin_settings(data: SiteSettingsUpdate, db: DB, _: SuperAdminUser):
     set_setting(db, DELIVERY_FEE_KEY, str(data.delivery_fee))
     if data.orders_email:
         set_setting(db, ORDERS_EMAIL_KEY, str(data.orders_email))

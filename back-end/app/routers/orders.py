@@ -6,6 +6,7 @@ from sqlalchemy import delete, func, select
 from app.core.deps import DB, AdminUser, CurrentUser
 from app.models import CartItem, Order, OrderItem, OrderStatus, Role
 from app.schemas import OrderCreate, OrderOut, OrderStatusUpdate, Page
+from app.services.notifications import notify
 from app.services.order_email import send_order_emails
 from app.services.pricing import apply_discount, best_discount_percent
 from app.services.site_settings import get_delivery_fee, get_orders_email
@@ -56,6 +57,10 @@ def create_order(data: OrderCreate, db: DB, user: CurrentUser, bg: BackgroundTas
                   subtotal=subtotal, discount=discount, delivery_fee=delivery_fee, total=total)
     order.items = lines
     db.add(order)
+    db.flush()
+    notify(db, "order", f"New order #{order.id}",
+           f"{user.full_name} · {total} EGP · {data.phone}",
+           "/admin/orders", order.id)
     db.execute(delete(CartItem).where(CartItem.user_id == user.id))
     db.commit()
     db.refresh(order)

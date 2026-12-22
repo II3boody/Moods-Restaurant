@@ -2,7 +2,7 @@
 import json
 from datetime import date
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query
 from sqlalchemy import func, select
 
 from app.core.deps import DB, AdminUser
@@ -10,6 +10,9 @@ from app.models import (Category, ContactMessage, Festival, Product, Review, Sit
 from app.services.catalog import best_sellers, live_bundles
 from app.schemas import (AboutContent, ContactIn, ContactOut, FestivalIn, FestivalOut,
                          FestivalUpdate, HomeOut, Message, Page)
+from app.services.email import send_email
+from app.services.notifications import notify
+from app.services.site_settings import get_orders_email
 
 contact_router = APIRouter(prefix="/contact", tags=["Contact"])
 festivals_router = APIRouter(prefix="/festivals", tags=["Festivals"])
@@ -19,9 +22,23 @@ home_router = APIRouter(prefix="/home", tags=["Home"])
 
 # ---------------- Contact ----------------
 @contact_router.post("", response_model=Message, status_code=201, summary="Send us a message (public)")
-def send_message(data: ContactIn, db: DB):
-    db.add(ContactMessage(**data.model_dump()))
+def send_message(data: ContactIn, db: DB, bg: BackgroundTasks):
+    message = ContactMessage(**data.model_dump())
+    db.add(message)
+    db.flush()
+    notify(db, "message", f"New message: {data.subject}",
+           f"{data.name} ({data.email}): {data.message[:120]}",
+           "/admin/messages", message.id)
     db.commit()
+    # نفس الرسالة توصل إيميل الأدمن كمان
+    bg.add_task(
+        send_email,
+        get_orders_email(db),
+        f"MOODS - New contact message: {data.subject}",
+        f"From: {data.name} <{data.email}>\n"
+        f"Phone: {data.phone or '-'}\n"
+        f"Subject: {data.subject}\n\n{data.message}\n",
+    )
     return Message(message="Thanks! We received your message")
 
 

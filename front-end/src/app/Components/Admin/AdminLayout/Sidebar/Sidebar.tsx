@@ -17,26 +17,47 @@ import {
 
 import useAuth from "@/context/Auth/useAuth";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import type { NotificationCounts } from "@/services/notifications";
 import styles from "./Sidebar.module.scss";
 
+// superOnly panels belong to the super admin dashboard; the admin
+// dashboard keeps the day-to-day panels (orders, menu, reviews, messages).
 const navigationItems = [
-    { key: "overview", href: "/admin", icon: LayoutDashboard },
-    { key: "orders", href: "/admin/orders", icon: ShoppingBag },
-    { key: "products", href: "/admin/products", icon: Package },
-    { key: "categories", href: "/admin/categories", icon: Tags },
-    { key: "bundles", href: "/admin/bundles", icon: Layers },
-    { key: "users", href: "/admin/users", icon: Users },
-    { key: "reviews", href: "/admin/reviews", icon: Star },
-    { key: "messages", href: "/admin/messages", icon: MessageSquare },
-    { key: "settings", href: "/admin/settings", icon: Settings },
+    { key: "overview", href: "/admin", icon: LayoutDashboard, superOnly: false },
+    { key: "orders", href: "/admin/orders", icon: ShoppingBag, superOnly: false },
+    { key: "products", href: "/admin/products", icon: Package, superOnly: false },
+    { key: "categories", href: "/admin/categories", icon: Tags, superOnly: false },
+    { key: "bundles", href: "/admin/bundles", icon: Layers, superOnly: false },
+    { key: "users", href: "/admin/users", icon: Users, superOnly: true },
+    { key: "reviews", href: "/admin/reviews", icon: Star, superOnly: false },
+    { key: "messages", href: "/admin/messages", icon: MessageSquare, superOnly: false },
+    { key: "settings", href: "/admin/settings", icon: Settings, superOnly: false },
 ] as const;
+
+const badgeFor = (
+    key: string,
+    counts: NotificationCounts | null
+): number => {
+    if (!counts) return 0;
+    switch (key) {
+        case "orders":
+            return counts.pending_orders;
+        case "reviews":
+            return counts.pending_reviews;
+        case "messages":
+            return counts.unread_messages + counts.complaints;
+        default:
+            return 0;
+    }
+};
 
 type SidebarProps = {
     open: boolean;
+    counts: NotificationCounts | null;
     onNavigate: () => void;
 };
 
-export default function Sidebar({ open, onNavigate }: SidebarProps) {
+export default function Sidebar({ open, counts, onNavigate }: SidebarProps) {
     const pathname = usePathname();
     const router = useRouter();
     const { user, logout } = useAuth();
@@ -60,7 +81,12 @@ export default function Sidebar({ open, onNavigate }: SidebarProps) {
             </div>
 
             <nav className={styles.navigation} aria-label={t("menuLabel")}>
-                {navigationItems.map((item) => {
+                {navigationItems
+                    .filter(
+                        (item) =>
+                            !item.superOnly || user?.role === "super_admin"
+                    )
+                    .map((item) => {
                     const Icon = item.icon;
                     const isActive =
                         item.href === "/admin"
@@ -77,6 +103,13 @@ export default function Sidebar({ open, onNavigate }: SidebarProps) {
                         >
                             <Icon size={19} />
                             <span>{t(`nav.${item.key}`)}</span>
+                            {badgeFor(item.key, counts) > 0 && (
+                                <span className={styles.navBadge}>
+                                    {badgeFor(item.key, counts) > 99
+                                        ? "99+"
+                                        : badgeFor(item.key, counts)}
+                                </span>
+                            )}
                         </Link>
                     );
                 })}
@@ -89,7 +122,13 @@ export default function Sidebar({ open, onNavigate }: SidebarProps) {
                     </span>
                     <span className={styles.userText}>
                         <strong>{user?.full_name}</strong>
-                        <small>{t("superAdmin")}</small>
+                        <small>
+                            {user?.role === "super_admin"
+                                ? t("superAdmin")
+                                : isArabic
+                                  ? "أدمن"
+                                  : "Admin"}
+                        </small>
                     </span>
                 </div>
 

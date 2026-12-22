@@ -4,6 +4,7 @@ from sqlalchemy import func, select
 from app.core.deps import DB, AdminUser, CurrentUser
 from app.models import Product, Review, Role
 from app.schemas import Message, Page, ReviewIn, ReviewOut
+from app.services.notifications import notify
 
 router = APIRouter(prefix="/reviews", tags=["Reviews"])
 
@@ -25,6 +26,10 @@ def create_review(data: ReviewIn, db: DB, user: CurrentUser):
         raise HTTPException(400, "Product does not exist")
     review = Review(user_id=user.id, **data.model_dump())
     db.add(review)
+    db.flush()
+    notify(db, "review", f"New {data.rating}-star review",
+           f"{user.full_name}: {(data.comment or '')[:120]}",
+           "/admin/reviews", review.id)
     db.commit()
     db.refresh(review)
     return review

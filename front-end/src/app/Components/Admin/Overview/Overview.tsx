@@ -35,13 +35,16 @@ export default function Overview() {
 
     const load = useCallback(async () => {
         try {
-            return await getOverviewData(getAccessToken() ?? "");
+            return await getOverviewData(
+                getAccessToken() ?? "",
+                user?.role === "super_admin"
+            );
         } catch (error) {
             if (!isAxiosError(error) || error.response?.status !== 401) throw error;
             await refreshUser();
-            return getOverviewData(getAccessToken() ?? "");
+            return getOverviewData(getAccessToken() ?? "", user?.role === "super_admin");
         }
-    }, [refreshUser]);
+    }, [refreshUser, user?.role]);
 
     useEffect(() => {
         let cancelled = false;
@@ -85,22 +88,26 @@ export default function Overview() {
 
             <StatsGrid
                 stats={stats}
-                adminsCount={overview.admins}
+                adminsCount={overview?.admins ?? 0}
                 formatters={formatters}
             />
 
-            <div className="grid gap-6 xl:grid-cols-3">
-                <RevenueChart days={overview.days} formatters={formatters} />
-                <StatusBreakdown
-                    statuses={overview.statuses}
-                    formatNumber={formatters.formatNumber}
-                />
+            {overview ? (
+                <div className="grid gap-6 xl:grid-cols-3">
+                    <RevenueChart days={overview.days} formatters={formatters} />
+                    <StatusBreakdown
+                        statuses={overview.statuses}
+                        formatNumber={formatters.formatNumber}
+                    />
+                    <RecentOrdersTable orders={orders} formatters={formatters} />
+                    <MostOrderedList
+                        items={overview.top_items}
+                        formatNumber={formatters.formatNumber}
+                    />
+                </div>
+            ) : (
                 <RecentOrdersTable orders={orders} formatters={formatters} />
-                <MostOrderedList
-                    items={overview.top_items}
-                    formatNumber={formatters.formatNumber}
-                />
-            </div>
+            )}
         </div>
     );
 }

@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
 from app.routers import (admin, addresses, auth, bundles, cart, complaints, content, menu,
-                         orders, reviews, site_settings)
+                         notifications, orders, reviews, site_settings)
 
 DESCRIPTION = """
 Backend لمطعم **MOODS Restaurant & Cafe**.
@@ -40,7 +40,8 @@ if not os.getenv("VERCEL"):
 API = "/api/v1"
 for r in (auth.router, addresses.router, menu.categories_router, menu.products_router, bundles.router, cart.router, orders.router,
           reviews.router, complaints.router, content.contact_router, content.festivals_router,
-          content.about_router, content.home_router, admin.router, site_settings.router):
+          content.about_router, content.home_router, admin.router, site_settings.router,
+          notifications.router):
     app.include_router(r, prefix=API)
 
 

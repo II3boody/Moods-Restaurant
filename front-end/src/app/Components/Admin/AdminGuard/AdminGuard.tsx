@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "@/i18n/navigation";
+import { usePathname, useRouter } from "@/i18n/navigation";
 import useAuth from "@/context/Auth/useAuth";
 
 type AdminGuardProps = {
@@ -10,6 +10,7 @@ type AdminGuardProps = {
 
 export default function AdminGuard({ children }: AdminGuardProps) {
     const router = useRouter();
+    const pathname = usePathname();
 
     const {
         user,
@@ -17,10 +18,14 @@ export default function AdminGuard({ children }: AdminGuardProps) {
         isLoading,
     } = useAuth();
 
-    const isAuthorized =
+    const isStaff =
         isAuthenticated &&
         user?.is_active &&
-        user.role === "super_admin";
+        (user.role === "super_admin" || user.role === "admin");
+    // The Users panel belongs to the super admin dashboard only.
+    const superOnlyPage = pathname.startsWith("/admin/users");
+    const isAuthorized =
+        isStaff && (!superOnlyPage || user?.role === "super_admin");
 
     useEffect(() => {
         if (isLoading) return;
@@ -30,10 +35,14 @@ export default function AdminGuard({ children }: AdminGuardProps) {
             return;
         }
 
-        if (!user?.is_active || user.role !== "super_admin") {
+        if (!user?.is_active || (user.role !== "super_admin" && user.role !== "admin")) {
             router.replace("/");
+            return;
         }
-    }, [isLoading, isAuthenticated, user, router]);
+        if (superOnlyPage && user.role !== "super_admin") {
+            router.replace("/admin");
+        }
+    }, [isLoading, isAuthenticated, user, router, superOnlyPage]);
 
     if (isLoading || !isAuthorized) {
         return (
