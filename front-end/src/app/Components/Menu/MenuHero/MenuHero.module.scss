@@ -16,7 +16,7 @@
         inset: 0;
         z-index: -1;
         opacity: 0.12;
-        background-image: radial-gradient(#fffaf2 0.7px, transparent 0.7px);
+        background-image: radial-gradient(rgb(var(--cream)) 0.7px, transparent 0.7px);
         background-size: 24px 24px;
         mask-image: linear-gradient(to bottom, black, transparent 85%);
         pointer-events: none;
@@ -145,15 +145,17 @@
     bottom: -1px;
     left: -2%;
     height: 45px;
-    background: #fffaf2;
-    clip-path: polygon(0 100%,
-            0 55%,
-            18% 80%,
-            38% 35%,
-            58% 75%,
-            78% 30%,
-            100% 65%,
-            100% 100%);
+    background: rgb(var(--cream));
+    clip-path: polygon(
+        0 100%,
+        0 55%,
+        18% 80%,
+        38% 35%,
+        58% 75%,
+        78% 30%,
+        100% 65%,
+        100% 100%
+    );
 }
 
 :global(html[dir="rtl"]) {
@@ -187,6 +189,7 @@
     .bottomCut {
         height: 28px;
     }
+
 }
 
 @media (prefers-reduced-motion: reduce) {

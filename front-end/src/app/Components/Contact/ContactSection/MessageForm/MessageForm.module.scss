@@ -5,11 +5,11 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
     width: 100%;
     padding: clamp(30px, 4vw, 44px);
     overflow: hidden;
-    border: 1px solid #e6dccd;
+    border: 1px solid rgb(var(--line));
     border-radius: 28px;
     background:
         radial-gradient(circle at 95% 0%, rgba(251, 176, 77, 0.12), transparent 36%),
-        #ffffff;
+        rgb(var(--surface));
     box-shadow:
         0 25px 65px rgba(35, 24, 15, 0.08),
         0 5px 15px rgba(35, 24, 15, 0.04);
@@ -28,7 +28,7 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 
     h2 {
         margin: 12px 0 0;
-        color: #14110f;
+        color: rgb(var(--ink));
         font-size: clamp(1.75rem, 2.8vw, 2.25rem);
         font-weight: 850;
         line-height: 1.2;
@@ -37,7 +37,7 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 
     p {
         margin: 12px 0 0;
-        color: #786c60;
+        color: rgb(var(--muted));
         font-size: 0.95rem;
         line-height: 1.8;
     }
@@ -94,7 +94,7 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
     gap: 8px;
 
     label {
-        color: #14110f;
+        color: rgb(var(--ink));
         font-size: 0.86rem;
         font-weight: 700;
     }
@@ -104,11 +104,11 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
         width: 100%;
         min-height: 48px;
         padding: 13px 16px;
-        border: 1px solid #e6dccd;
+        border: 1px solid rgb(var(--line));
         border-radius: 12px;
         outline: none;
-        background: #fffaf2;
-        color: #14110f;
+        background: rgb(var(--cream));
+        color: rgb(var(--ink));
         font: inherit;
         font-size: 0.94rem;
         transition:
@@ -126,7 +126,7 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 
         &:focus {
             border-color: #d97706;
-            background: #ffffff;
+            background: rgb(var(--surface));
             box-shadow: 0 0 0 3px rgba(251, 176, 77, 0.24);
         }
     }
@@ -159,7 +159,7 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
     border: 1px solid rgba(217, 119, 6, 0.38);
     border-radius: 12px;
     background: #fbb04d;
-    color: #14110f;
+    color: rgb(var(--ink));
     font: inherit;
     font-size: 0.94rem;
     font-weight: 800;

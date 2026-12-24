@@ -1,12 +1,13 @@
 from decimal import Decimal
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, Header
 from sqlalchemy import delete, func, select
 
 from app.core.deps import DB, AdminUser, CurrentUser
 from app.models import CartItem, Order, OrderItem, OrderStatus, Role
 from app.schemas import OrderCreate, OrderOut, OrderStatusUpdate, Page
 from app.services.notifications import notify
+from app.services.email_templates import pick_lang
 from app.services.order_email import send_order_emails
 from app.services.pricing import apply_discount, best_discount_percent
 from app.services.site_settings import get_delivery_fee, get_orders_email
@@ -25,7 +26,8 @@ ALLOWED = {
 
 
 @router.post("", response_model=OrderOut, status_code=201, summary="Place an order from my cart")
-def create_order(data: OrderCreate, db: DB, user: CurrentUser, bg: BackgroundTasks):
+def create_order(data: OrderCreate, db: DB, user: CurrentUser, bg: BackgroundTasks,
+                 accept_language: str | None = Header(default=None)):
     cart = db.scalars(select(CartItem).where(CartItem.user_id == user.id)).all()
     if not cart:
         raise HTTPException(400, "Cart is empty")
@@ -65,7 +67,7 @@ def create_order(data: OrderCreate, db: DB, user: CurrentUser, bg: BackgroundTas
     db.commit()
     db.refresh(order)
     # إيميل للمطعم بكل التفاصيل + تأكيد للعميل، في الخلفية عشان الرد ميستناش
-    bg.add_task(send_order_emails, order.id, get_orders_email(db))
+    bg.add_task(send_order_emails, order.id, get_orders_email(db), pick_lang(accept_language))
     return order
 
 

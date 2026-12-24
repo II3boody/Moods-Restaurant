@@ -13,7 +13,7 @@ export function OverviewError({ onRetry }: OverviewErrorProps) {
     return (
         <div className={OVERVIEW_CARD_CLASS} role="alert">
             <p className="font-bold">{t("errorTitle")}</p>
-            <p className="mt-1 text-sm text-[#786C60]">
+            <p className="mt-1 text-sm text-muted">
                 {t("errorDescription")}
             </p>
             <button
@@ -31,7 +31,7 @@ export function OverviewLoading() {
     const t = useTranslations("Admin.Overview");
 
     return (
-        <p role="status" className="text-sm text-[#786C60]">
+        <p role="status" className="text-sm text-muted">
             {t("loading")}
         </p>
     );

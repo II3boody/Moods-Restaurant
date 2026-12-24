@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { isAxiosError } from "axios";
 import useAuth from "@/context/Auth/useAuth";
-import { getAccessToken } from "@/lib/auth-storage";
+import useAuthed from "@/hooks/useAuthed";
+import { fetchAdminCached, readAdminCache } from "@/lib/admin-cache";
 import { getOverviewData } from "@/services/admin";
 
 import { createOverviewFormatters } from "./formatters";
@@ -22,47 +22,60 @@ export default function Overview() {
     const locale = useLocale();
     const isArabic = locale === "ar";
     const t = useTranslations("Admin.Overview");
-    const { user, refreshUser } = useAuth();
+    const { user } = useAuth();
+    const authed = useAuthed();
+    const isSuper = user?.role === "super_admin";
+    const cacheKey = `overview:${isSuper ? "super" : "admin"}`;
 
-    const [data, setData] = useState<Data | null>(null);
+    const [data, setData] = useState<Data | null>(() =>
+        readAdminCache<Data>(cacheKey)
+    );
     const [failed, setFailed] = useState(false);
     const [attempt, setAttempt] = useState(0);
+    const forceRef = useRef(false);
 
     const formatters = useMemo(
         () => createOverviewFormatters(isArabic),
         [isArabic]
     );
 
-    const load = useCallback(async () => {
-        try {
-            return await getOverviewData(
-                getAccessToken() ?? "",
-                user?.role === "super_admin"
-            );
-        } catch (error) {
-            if (!isAxiosError(error) || error.response?.status !== 401) throw error;
-            await refreshUser();
-            return getOverviewData(getAccessToken() ?? "", user?.role === "super_admin");
-        }
-    }, [refreshUser, user?.role]);
+    const load = useCallback(
+        (force = false) =>
+            fetchAdminCached(
+                cacheKey,
+                () => authed((token) => getOverviewData(token, isSuper)),
+                force
+            ),
+        [authed, cacheKey, isSuper]
+    );
 
     useEffect(() => {
         let cancelled = false;
+        const force = forceRef.current;
+        forceRef.current = false;
 
-        load()
-            .then((result) => !cancelled && setData(result))
-            .catch(() => !cancelled && setFailed(true));
+        load(force)
+            .then((result) => {
+                if (!cancelled) {
+                    setData(result);
+                    setFailed(false);
+                }
+            })
+            .catch(() => {
+                if (!cancelled) setFailed(true);
+            });
 
         return () => {
             cancelled = true;
         };
     }, [load, attempt]);
 
-    if (failed) {
+    if (failed && !data) {
         return (
             <OverviewError
                 onRetry={() => {
                     setFailed(false);
+                    forceRef.current = true;
                     setAttempt((n) => n + 1);
                 }}
             />
@@ -76,7 +89,7 @@ export default function Overview() {
     const { stats, overview, orders } = data;
 
     return (
-        <div className="space-y-6 text-[#14110F]">
+        <div className="space-y-6 text-ink">
             <h2 className="text-2xl font-extrabold">
                 {t("welcome", { name: user?.full_name ?? "" })}
             </h2>

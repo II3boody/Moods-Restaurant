@@ -13,6 +13,7 @@ import {
   getMessages,
   setRequestLocale,
 } from "next-intl/server";
+import Script from "next/script";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 import Navbar from "../Components/Navbar/Navbar";
@@ -67,9 +68,15 @@ export default async function RootLayout({
       lang={locale}
       dir={locale === "ar" ? "rtl" : "ltr"}
       data-scroll-behavior="smooth"
+      suppressHydrationWarning
       className={`${plusJakarta.variable} ${ibmPlexArabic.variable} min-h-full antialiased`}
     >
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
+        {/* Set the saved theme before first paint: no flash of wrong mode,
+            and it survives locale switches that reload the document. */}
+        <Script id="moods-theme-init" strategy="beforeInteractive">
+          {`try{if(localStorage.getItem('moods-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}`}
+        </Script>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <AuthProvider>
             <CartProvider>

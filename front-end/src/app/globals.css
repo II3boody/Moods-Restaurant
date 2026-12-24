@@ -15,7 +15,9 @@
   --cream-2: 247 238 224;
 
   --line: 230 220 205;
+  --surface: 255 255 255;
   --muted: 120 108 96;
+  --footer-bg: #14110f;
 
   --ok: 22 163 74;
   --warn: 217 119 6;
@@ -48,6 +50,7 @@
   --color-cream-2: rgb(var(--cream-2));
 
   --color-line: rgb(var(--line));
+  --color-surface: rgb(var(--surface));
   --color-muted: rgb(var(--muted));
 
   --color-ok: rgb(var(--ok));
@@ -131,4 +134,124 @@ body {
   .err {
     @apply text-xs text-bad mt-1;
   }
+}
+/* DARK MODE
+   The whole palette lives in CSS variables, so flipping the tokens
+   flips the site. Flame stays flame; cream and ink trade places. */
+html[data-theme="dark"] {
+  --ink: 255 250 242;
+  --ink-2: 247 238 224;
+  --ink-3: 214 201 184;
+
+  --cream: 22 18 15;
+  --cream-2: 32 27 23;
+
+  --line: 64 55 47;
+  --surface: 36 30 25;
+  --muted: 184 170 155;
+
+  --flame-soft: 79 55 22;
+  --footer-bg: #171310;
+
+  --moods-shadow-card:
+    0 1px 2px rgb(0 0 0 / 0.4),
+    0 8px 24px -12px rgb(0 0 0 / 0.55);
+  --moods-shadow-pop: 0 20px 48px -16px rgb(0 0 0 / 0.7);
+
+  color-scheme: dark;
+}
+
+/* White surfaces become warm dark surfaces in dark mode. */
+html[data-theme="dark"] [class~="bg-white"] {
+  background-color: #211b16;
+}
+html[data-theme="dark"] [class~="hover:bg-white"]:hover {
+  background-color: #2a231d;
+}
+html[data-theme="dark"] [class~="bg-white/60"] {
+  background-color: rgb(var(--surface) / 0.6);
+}
+html[data-theme="dark"] [class~="focus:bg-white"]:focus {
+  background-color: rgb(var(--surface));
+}
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  color-scheme: dark;
+}
+
+/* Animated theme switch: colors melt from one mode to the other. */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition:
+    background-color 0.55s ease,
+    border-color 0.55s ease,
+    color 0.55s ease,
+    fill 0.55s ease,
+    stroke 0.55s ease,
+    box-shadow 0.55s ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-switching *,
+  html.theme-switching *::before,
+  html.theme-switching *::after {
+    transition: none !important;
+  }
+}
+
+/* Buttons carry no stray hard shadow; intentional glows opt in. */
+button {
+  box-shadow: none;
+}
+
+/* Dark surfaces (navbar, footer, hero cards, dark buttons) stay dark
+   in both modes; only light surfaces and ink text flip. */
+html[data-theme="dark"] [class~="bg-ink"] {
+  background-color: var(--footer-bg);
+}
+html[data-theme="dark"] [class~="bg-ink-2"] {
+  background-color: #211b16;
+}
+html[data-theme="dark"] [class~="bg-ink-3"],
+html[data-theme="dark"] [class~="hover:bg-ink-3"]:hover {
+  background-color: #2e2824;
+}
+html[data-theme="dark"] [class~="text-cream"] {
+  color: #fffaf2;
+}
+html[data-theme="dark"] [class~="border-ink"] {
+  border-color: #3a3129;
+}
+/* Ink text sitting on flame stays dark-on-flame in both modes. */
+html[data-theme="dark"] [class~="bg-flame"] {
+  color: #14110f;
+}
+html[data-theme="dark"] .btn-dark {
+  background-color: #2e2824;
+  color: #fffaf2;
+}
+html[data-theme="dark"] .btn-dark:hover {
+  background-color: #3a3129;
+}
+
+html[data-theme="dark"] .input,
+html[data-theme="dark"] .card {
+  background-color: rgb(var(--surface));
+  color: rgb(var(--ink));
+}
+html[data-theme="dark"] .btn-ghost {
+  background-color: rgb(var(--surface));
+  color: rgb(var(--ink));
+}
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  background-color: rgb(var(--surface));
+  color: rgb(var(--ink));
+}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: rgb(var(--muted));
 }

@@ -29,7 +29,7 @@ export default function StatsGrid({
         <dl className="grid grid-cols-2 gap-4 xl:grid-cols-4">
             {totals.map(({ key, label, value }) => (
                 <div key={key} className={OVERVIEW_CARD_CLASS}>
-                    <dt className="text-sm text-[#786C60]">{label}</dt>
+                    <dt className="text-sm text-muted">{label}</dt>
                     <dd className="mt-2 text-2xl font-extrabold tabular-nums">
                         {value}
                     </dd>

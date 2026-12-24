@@ -18,12 +18,13 @@ import styles from "./VisitMOODS.module.scss";
 
 type VisitMOODSProps = {
     about: AboutData | null;
+    hasReviews: boolean;
 };
 
 const MAP_QUERY =
     "MOODS Restaurant & Cafe, 23 July Street, Police Club, Qena, Egypt";
 
-export default function VisitMOODS({ about }: VisitMOODSProps) {
+export default function VisitMOODS({ about, hasReviews }: VisitMOODSProps) {
     const t = useTranslations("VisitMOODS");
     const locale = useLocale();
     const isArabic = locale === "ar";
@@ -86,7 +87,7 @@ export default function VisitMOODS({ about }: VisitMOODSProps) {
     return (
         <section
             ref={sectionRef}
-            className={styles.section}
+            className={`${styles.section} ${hasReviews ? styles.previousSectionCream : ""}`}
             dir={isArabic ? "rtl" : "ltr"}
         >
             <div className={styles.container}>

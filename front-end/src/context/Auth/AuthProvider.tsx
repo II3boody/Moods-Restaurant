@@ -13,6 +13,7 @@ import {
     getRefreshToken,
     clearTokens,
 } from "@/lib/auth-storage";
+import { clearAdminCache } from "@/lib/admin-cache";
 
 type AuthProviderProps = {
     children: ReactNode;
@@ -114,6 +115,7 @@ export default function AuthProvider({ children }: AuthProviderProps) {
         authVersionRef.current++;
 
         clearTokens();
+        clearAdminCache();
 
         setAuthState({
             user: null,

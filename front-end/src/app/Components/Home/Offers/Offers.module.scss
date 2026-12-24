@@ -3,28 +3,30 @@
     isolation: isolate;
     overflow: hidden;
     padding: 110px 0 120px;
-    background: #fffaF2;
-    color: #14110f;
+    background: rgb(var(--cream));
+    color: rgb(var(--ink));
 
     &::before {
         content: "";
         position: absolute;
         z-index: -1;
-        top: -1;
+        top: -1px;
         left: 0;
         width: 100%;
         height: 42px;
-        background: #f3e8d8;
-        clip-path: polygon(0 0,
-                100% 0,
-                100% 35%,
-                86% 80%,
-                72% 40%,
-                58% 100%,
-                43% 45%,
-                29% 85%,
-                14% 35%,
-                0 75%);
+        background: rgb(var(--cream-2));
+        clip-path: polygon(
+            0 0,
+            100% 0,
+            100% 35%,
+            86% 80%,
+            72% 40%,
+            58% 100%,
+            43% 45%,
+            29% 85%,
+            14% 35%,
+            0 75%
+        );
     }
 
     &::after {
@@ -83,7 +85,7 @@
 
     p {
         margin: 14px 0 0;
-        color: #786c60;
+        color: rgb(var(--muted));
         font-size: 15px;
         line-height: 1.8;
     }
@@ -109,7 +111,7 @@
         }
 
         &:nth-child(3) {
-            background: #e6d1b5;
+            background: rgb(var(--line));
         }
     }
 }
@@ -132,7 +134,7 @@
     overflow: hidden;
     border: 1px solid rgb(120 108 96 / 12%);
     border-radius: 24px;
-    background: #fffaF2;
+    background: rgb(var(--cream));
     box-shadow: 0 12px 35px rgb(54 37 18 / 5%);
     cursor: pointer;
 
@@ -181,7 +183,7 @@
     position: relative;
     min-height: 100%;
     overflow: hidden;
-    background: linear-gradient(140deg, #f7eee0, #ead8bd);
+    background: linear-gradient(140deg, rgb(var(--cream-2)), rgb(var(--cream-2)));
 }
 
 .image {
@@ -281,7 +283,7 @@
 
     h3 {
         margin: 7px 0 0;
-        color: #14110f;
+        color: rgb(var(--ink));
         font-size: 23px;
         font-weight: 900;
         line-height: 1.35;
@@ -304,7 +306,7 @@
 
 .description {
     margin: 12px 0 0;
-    color: #786c60;
+    color: rgb(var(--muted));
     font-size: 13px;
     line-height: 1.8;
 }
@@ -314,7 +316,7 @@
 .items {
     margin-top: 20px;
     padding-top: 16px;
-    border-top: 1px solid #e8d8c3;
+    border-top: 1px solid rgb(var(--line));
 }
 
 .itemsTitle {
@@ -374,7 +376,7 @@
     gap: 12px;
     margin-top: 22px;
     padding-top: 17px;
-    border-top: 1px solid #e8d8c3;
+    border-top: 1px solid rgb(var(--line));
 }
 
 .prices {
@@ -401,8 +403,8 @@
     padding: 7px 11px;
     border: 1px solid rgb(217 119 6 / 16%);
     border-radius: 30px;
-    background: #fbe9cb;
-    color: #b96508;
+    background: rgb(var(--flame-soft));
+    color: rgb(var(--flame-deep));
     font-size: 10px;
     font-weight: 850;
     white-space: nowrap;

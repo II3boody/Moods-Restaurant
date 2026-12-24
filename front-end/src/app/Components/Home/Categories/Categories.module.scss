@@ -1,5 +1,5 @@
 .section {
-    background: #fffaF2;
+    background: rgb(var(--cream));
     padding: 100px 24px;
     overflow: hidden;
 }
@@ -28,7 +28,7 @@
     }
 
     h2 {
-        color: #14110f;
+        color: rgb(var(--ink));
         font-size: clamp(34px, 5vw, 54px);
         font-weight: 800;
         line-height: 1.15;
@@ -41,14 +41,14 @@
 
     p {
         margin-top: 14px;
-        color: #786c60;
+        color: rgb(var(--muted));
         font-size: 15px;
         line-height: 1.8;
     }
 }
 
 .headerNote {
-    color: #786c60;
+    color: rgb(var(--muted));
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 2px;
@@ -73,7 +73,7 @@
     isolation: isolate;
 
     // Link styles
-    color: #fffaF2;
+    color: #fffaf2;
     text-decoration: none;
     cursor: pointer;
 
@@ -92,7 +92,7 @@
         .arrow {
             transform: rotate(45deg);
             background: #fbb04d;
-            color: #14110f;
+            color: rgb(var(--ink));
         }
 
         .cardDecoration {
@@ -156,7 +156,7 @@
     gap: 16px;
 
     h3 {
-        color: #fffaF2;
+        color: #fffaf2;
         font-size: 25px;
         font-weight: 700;
         line-height: 1.3;

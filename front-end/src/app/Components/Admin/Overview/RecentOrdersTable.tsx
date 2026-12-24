@@ -29,11 +29,11 @@ export default function RecentOrdersTable({
             <h3 className="font-extrabold">{t("recentOrders")}</h3>
 
             {orders.length === 0 ? (
-                <p className="mt-3 text-sm text-[#786C60]">{t("noOrders")}</p>
+                <p className="mt-3 text-sm text-muted">{t("noOrders")}</p>
             ) : (
                 <div className="mt-3 overflow-x-auto">
                     <table className="w-full whitespace-nowrap text-start text-sm">
-                        <thead className="text-[#786C60]">
+                        <thead className="text-muted">
                             <tr>
                                 {tableHeaders.map((header) => (
                                     <th
@@ -49,7 +49,7 @@ export default function RecentOrdersTable({
                             {orders.map((order) => (
                                 <tr
                                     key={order.id}
-                                    className="border-t border-[#EEE3D4]"
+                                    className="border-t border-line"
                                 >
                                     <td className="py-3 pe-4 font-bold tabular-nums">
                                         <span dir="ltr">#{order.id}</span>

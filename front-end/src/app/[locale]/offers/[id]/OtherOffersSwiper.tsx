@@ -54,7 +54,7 @@ export default function OtherOffersSwiper({
     return (
         <section
             className={`${styles.section} ${
-                isLast ? styles.withFooterSpikes : ""
+                isLast ? styles.lastSection : ""
             }`}
             dir={isArabic ? "rtl" : "ltr"}
         >

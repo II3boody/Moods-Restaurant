@@ -12,7 +12,7 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
     border-radius: 28px;
     background:
         radial-gradient(circle at 90% 0%, rgba(251, 176, 77, 0.16), transparent 36%),
-        linear-gradient(135deg, #211b17 0%, #14110f 70%);
+        linear-gradient(135deg, #211b16 0%, #14110f 70%);
     box-shadow:
         0 25px 65px rgba(35, 24, 15, 0.13),
         0 5px 15px rgba(35, 24, 15, 0.05);
@@ -61,7 +61,7 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .cardLabel {
-    color: #b7a99a;
+    color: rgb(var(--muted));
     font-size: 0.82rem;
     font-weight: 600;
 }
@@ -224,7 +224,7 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
     border-top: 1px solid rgba(255, 250, 242, 0.12);
 
     >span {
-        color: #b7a99a;
+        color: rgb(var(--muted));
         font-size: 0.84rem;
         font-weight: 600;
     }
@@ -252,7 +252,7 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
             transform: translateY(-4px);
             border-color: #fbb04d;
             background: #fbb04d;
-            color: #14110f;
+            color: rgb(var(--ink));
         }
     }
 }

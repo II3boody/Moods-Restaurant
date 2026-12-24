@@ -44,7 +44,7 @@ export default function SuggestedProductsSwiper({
     return (
         <section
             className={`${styles.section} ${creamBg ? styles.creamBg : ""} ${
-                isLast ? styles.withFooterSpikes : ""
+                isLast ? styles.lastSection : ""
             }`}
             dir={isArabic ? "rtl" : "ltr"}
         >

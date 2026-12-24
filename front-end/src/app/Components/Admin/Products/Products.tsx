@@ -1,8 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Plus, Search } from "lucide-react";
 import useAuthed from "@/hooks/useAuthed";
+import {
+    fetchAdminCached,
+    invalidateAdminCache,
+    readAdminCache,
+} from "@/lib/admin-cache";
 import {
     getAdminCategories,
     getAdminProducts,
@@ -35,14 +40,20 @@ export default function Products() {
             return 50;
         }
     });
-    const [categories, setCategories] = useState<AdminCategory[]>([]);
-    const [data, setData] = useState<ProductsPage | null>(null);
-    const [failed, setFailed] = useState(false);
-    const [reload, setReload] = useState(0);
+    const [categories, setCategories] = useState<AdminCategory[]>(() =>
+        readAdminCache<AdminCategory[]>("categories:admin") ?? []
+    );
     const [page, setPage] = useState(1);
     const [searchInput, setSearchInput] = useState("");
     const [search, setSearch] = useState("");
     const [categoryId, setCategoryId] = useState<number | undefined>();
+    const cacheKey = `products:${pageSize}:${categoryId ?? "all"}:${search}:${page}`;
+    const [data, setData] = useState<ProductsPage | null>(() =>
+        readAdminCache<ProductsPage>(`products:${pageSize}:all::1`)
+    );
+    const [failed, setFailed] = useState(false);
+    const [reload, setReload] = useState(0);
+    const forceRef = useRef(false);
     const [editing, setEditing] = useState<AdminProduct | "new" | null>(null);
     const [error, setError] = useState("");
 
@@ -50,21 +61,39 @@ export default function Products() {
     const labelOf = (id: number) => labels.find((l) => l.id === id)?.label ?? "—";
 
     useEffect(() => {
-        getAdminCategories().then(setCategories).catch(() => setCategories([]));
+        fetchAdminCached("categories:admin", () => getAdminCategories())
+            .then(setCategories)
+            .catch(() => undefined);
     }, []);
 
     useEffect(() => {
         let cancelled = false;
-        setFailed(false);
+        const force = forceRef.current;
+        forceRef.current = false;
 
-        getAdminProducts({ page, size: pageSize, search: search || undefined, category_id: categoryId })
-            .then((result) => !cancelled && setData(result))
+        fetchAdminCached(
+            cacheKey,
+            () =>
+                getAdminProducts({
+                    page,
+                    size: pageSize,
+                    search: search || undefined,
+                    category_id: categoryId,
+                }),
+            force
+        )
+            .then((result) => {
+                if (!cancelled) {
+                    setData(result);
+                    setFailed(false);
+                }
+            })
             .catch(() => !cancelled && setFailed(true));
 
         return () => {
             cancelled = true;
         };
-    }, [page, search, categoryId, reload]);
+    }, [cacheKey, page, pageSize, search, categoryId, reload]);
 
     const submitSearch = (e: FormEvent) => {
         e.preventDefault();
@@ -129,6 +158,8 @@ export default function Products() {
         }
         setSaving(false);
         setSelected([]);
+        invalidateAdminCache("products:", "overview:", "catalog:/bundles");
+        forceRef.current = true;
         setReload((n) => n + 1);
         if (failures) setError(`${failures} product(s) weren’t saved. They’re still highlighted, so you can try again.`);
     };
@@ -155,6 +186,8 @@ export default function Products() {
                         setDrafts(({ [editing.id]: _, ...rest }) => rest);
                     }
                     setEditing(null);
+                    invalidateAdminCache("products:", "overview:", "catalog:/bundles");
+                    forceRef.current = true;
                     setReload((n) => n + 1);
                 }}
             />
@@ -164,11 +197,11 @@ export default function Products() {
     const pages = data ? Math.max(1, Math.ceil(data.total / data.size)) : 1;
 
     return (
-        <div className="flex flex-col gap-5 text-[#14110F]">
+        <div className="flex flex-col gap-5 text-ink">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 className="text-2xl font-extrabold">Products</h2>
-                    <p className="text-sm text-[#786C60]">{data ? `${data.total} products` : "Loading…"}</p>
+                    <p className="text-sm text-muted">{data ? `${data.total} products` : "Loading…"}</p>
                 </div>
                 <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
                     <Plus size={18} aria-hidden="true" /> Add product
@@ -180,7 +213,7 @@ export default function Products() {
                     <Search
                         size={16}
                         aria-hidden="true"
-                        className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-[#786C60]"
+                        className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted"
                     />
                     <input
                         className="input ps-9"
@@ -215,7 +248,7 @@ export default function Products() {
             )}
 
             {selected.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#EEE3D4] bg-[#FFFAF2] p-3 text-sm">
+                <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-cream p-3 text-sm">
                     <strong>{selected.length} selected</strong>
                     <button type="button" className="btn btn-ghost" onClick={() => selected.forEach((p) => edit(p, { is_available: true }))}>Show</button>
                     <button type="button" className="btn btn-ghost" onClick={() => selected.forEach((p) => edit(p, { is_available: false }))}>Hide</button>
@@ -227,31 +260,38 @@ export default function Products() {
             )}
 
             {count > 0 && (
-                <div className="sticky bottom-3 z-20 order-last flex items-center gap-3 rounded-2xl bg-[#14110F] p-3 text-white shadow-lg">
+                <div className="sticky bottom-3 z-20 order-last flex items-center gap-3 rounded-2xl bg-ink p-3 text-white shadow-lg">
                     <strong className="me-auto">{count} unsaved</strong>
                     <button type="button" className="btn text-white" disabled={saving} onClick={() => setDrafts({})}>Discard</button>
                     <button type="button" className="btn btn-primary" disabled={saving} onClick={save}>{saving ? "Saving…" : "Save all"}</button>
                 </div>
             )}
 
-            {failed ? (
-                <div role="alert" className="rounded-2xl border border-[#EEE3D4] bg-white p-6">
+            {failed && !data ? (
+                <div role="alert" className="rounded-2xl border border-line bg-white p-6">
                     <p className="font-bold">Couldn’t load products.</p>
-                    <p className="mt-1 text-sm text-[#786C60]">Check that the API is running, then try again.</p>
-                    <button type="button" className="btn btn-primary mt-4" onClick={() => setReload((n) => n + 1)}>
+                    <p className="mt-1 text-sm text-muted">Check that the API is running, then try again.</p>
+                    <button
+                        type="button"
+                        className="btn btn-primary mt-4"
+                        onClick={() => {
+                            forceRef.current = true;
+                            setReload((n) => n + 1);
+                        }}
+                    >
                         Try again
                     </button>
                 </div>
             ) : !data ? (
-                <p role="status" className="text-sm text-[#786C60]">Loading products…</p>
+                <p role="status" className="text-sm text-muted">Loading products…</p>
             ) : data.items.length === 0 ? (
-                <p className="rounded-2xl border border-[#EEE3D4] bg-white p-6 text-sm text-[#786C60]">
+                <p className="rounded-2xl border border-line bg-white p-6 text-sm text-muted">
                     No products found.
                 </p>
             ) : (
-                <div className="overflow-x-auto rounded-2xl border border-[#EEE3D4] bg-white">
+                <div className="overflow-x-auto rounded-2xl border border-line bg-white">
                     <table className="w-full whitespace-nowrap text-left text-sm">
-                        <thead className="bg-[#FFFAF2] text-[#786C60]">
+                        <thead className="bg-cream text-muted">
                             <tr>
                                 {["", "Name", "Category", "Price (EGP)", "Available", "Popular", ""].map((h, i) => (
                                     <th key={i} className="px-4 py-3 font-medium">
@@ -274,7 +314,7 @@ export default function Products() {
                                 const checked = selected.some((s) => s.id === product.id);
 
                                 return (
-                                    <tr key={product.id} className={`border-t border-[#EEE3D4] ${drafts[product.id] ? "bg-amber-50" : ""}`}>
+                                    <tr key={product.id} className={`border-t border-line ${drafts[product.id] ? "bg-amber-50" : ""}`}>
                                         <td className="px-4 py-2">
                                             <input
                                                 type="checkbox"
@@ -289,7 +329,7 @@ export default function Products() {
                                                     // eslint-disable-next-line @next/next/no-img-element
                                                     <img src={src} alt="" className="h-10 w-10 rounded-lg object-cover" />
                                                 ) : (
-                                                    <span className="h-10 w-10 shrink-0 rounded-lg bg-[#F7EEE0]" />
+                                                    <span className="h-10 w-10 shrink-0 rounded-lg bg-cream-2" />
                                                 )}
                                                 <input className="input min-w-[150px]" aria-label="English name" data-col="name" onKeyDown={move}
                                                     value={row.name} onChange={(e) => edit(product, { name: e.target.value })} />
@@ -334,7 +374,7 @@ export default function Products() {
                     <button type="button" className="btn btn-ghost" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
                         Previous
                     </button>
-                    <span className="text-[#786C60]">Page {page} of {pages}</span>
+                    <span className="text-muted">Page {page} of {pages}</span>
                     <button type="button" className="btn btn-ghost" disabled={page >= pages} onClick={() => setPage((p) => p + 1)}>
                         Next
                     </button>

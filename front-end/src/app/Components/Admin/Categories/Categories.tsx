@@ -25,17 +25,17 @@ export default function Categories() {
     };
 
     return (
-        <div className="space-y-4 text-[#14110F]">
+        <div className="space-y-4 text-ink">
             {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
 
-            <div className="flex flex-wrap gap-2 rounded-2xl border border-[#EEE3D4] bg-white p-4">
+            <div className="flex flex-wrap gap-2 rounded-2xl border border-line bg-white p-4">
                 <input className="input !w-56" placeholder={ar ? "الاسم بالإنجليزي" : "English name"} value={name} onChange={(e) => setName(e.target.value)} />
                 <input className="input !w-56" dir="rtl" placeholder="الاسم بالعربي" value={nameAr} onChange={(e) => setNameAr(e.target.value)} />
                 <button type="button" className="btn btn-primary" disabled={busy || !name.trim()} onClick={add}>{ar ? "إضافة قسم" : "Add category"}</button>
             </div>
 
             {!items ? <p>{error ? "" : "…"}</p> : (
-                <ul className="divide-y divide-[#EEE3D4] rounded-2xl border border-[#EEE3D4] bg-white">
+                <ul className="divide-y divide-line rounded-2xl border border-line bg-white">
                     {[...items].sort((a, b) => a.sort_order - b.sort_order).map((c) => {
                         const row = { ...c, ...drafts[c.id] };
                         return (

@@ -12,8 +12,8 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
     background:
         radial-gradient(circle at 12% 18%, rgba(251, 176, 77, 0.16), transparent 36%),
         radial-gradient(circle at 88% 72%, rgba(217, 119, 6, 0.11), transparent 38%),
-        #fffaf2;
-    color: #14110f;
+        rgb(var(--cream));
+    color: rgb(var(--ink));
 
     /* Concentric decorative rings (from Home Offers) */
     &::before {
@@ -32,18 +32,6 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
         pointer-events: none;
     }
 
-    /* Bottom spikes rising from OurStory (#14110f) */
-    &::after {
-        content: "";
-        position: absolute;
-        bottom: 0;
-        inset-inline: 0;
-        height: var(--spike);
-        background: var(--next-bg);
-        -webkit-mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--spike) * 2) 100%;
-        mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--spike) * 2) 100%;
-        pointer-events: none;
-    }
 }
 
 .container {
@@ -61,7 +49,7 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 
     h1 {
         margin: 0 0 22px;
-        color: #14110f;
+        color: rgb(var(--ink));
         font-size: clamp(2.3rem, 4.5vw, 3.85rem);
         font-weight: 850;
         line-height: 1.14;
@@ -85,7 +73,7 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
     p {
         max-width: 490px;
         margin: 0 0 32px;
-        color: #786c60;
+        color: rgb(var(--muted));
         font-size: 1.04rem;
         line-height: 1.9;
         animation: heroFadeUp 0.72s $ease-out-expo 0.24s both;
@@ -127,7 +115,7 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
     border: 1px solid rgba(217, 119, 6, 0.38);
     border-radius: 12px;
     background: #fbb04d;
-    color: #14110f;
+    color: rgb(var(--ink));
     font-size: 0.94rem;
     font-weight: 800;
     text-decoration: none;
@@ -235,6 +223,19 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
         z-index: 1;
         border: 1px solid rgba(255, 250, 242, 0.18);
         border-radius: inherit;
+        pointer-events: none;
+    }
+
+    /* Bottom spikes rising from OurStory */
+    &::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        inset-inline: 0;
+        height: var(--spike);
+        background: var(--next-bg);
+        -webkit-mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--spike) * 2) 100%;
+        mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--spike) * 2) 100%;
         pointer-events: none;
     }
 }

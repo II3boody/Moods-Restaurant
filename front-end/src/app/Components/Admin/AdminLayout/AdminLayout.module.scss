@@ -4,7 +4,7 @@
     background:
         radial-gradient(circle at 85% -10%, rgb(251 176 77 / 0.22), transparent 34%),
         radial-gradient(circle at 0% 110%, rgb(217 119 6 / 0.12), transparent 36%),
-        #f7eee0;
+        rgb(var(--cream-2));
 }
 
 .mainWrapper {
@@ -46,5 +46,40 @@
             top: 18px;
             inset-inline-end: 18px;
         }
+    }
+}
+
+/* Page-enter animation: retriggered by keying <main> on the pathname,
+   so every dashboard panel animates in when you switch to it. */
+@keyframes adminPageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.mainContent {
+    animation: adminPageEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Stagger the page's top-level blocks (header, filters, list, ...). */
+.mainContent > * > * {
+    animation: adminPageEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@for $i from 1 through 8 {
+    .mainContent > * > *:nth-child(#{$i}) {
+        animation-delay: #{($i - 1) * 60}ms;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mainContent,
+    .mainContent > * > * {
+        animation: none;
     }
 }

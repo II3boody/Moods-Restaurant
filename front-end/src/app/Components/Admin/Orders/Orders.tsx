@@ -1,10 +1,14 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { isAxiosError } from "axios";
 import { ChevronDown, RefreshCw } from "lucide-react";
-import useAuth from "@/context/Auth/useAuth";
-import { getAccessToken } from "@/lib/auth-storage";
+import useAuthed from "@/hooks/useAuthed";
+import {
+    fetchAdminCached,
+    invalidateAdminCache,
+    readAdminCache,
+} from "@/lib/admin-cache";
 import type { OrderStatus } from "@/services/admin";
 import { getOrders, updateOrderStatus, type AdminOrder, type OrdersPage } from "@/services/orders";
 
@@ -42,55 +46,68 @@ const dateTime = (value: string) =>
     new Date(`${value}Z`).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
 
 export default function Orders() {
-    const { refreshUser } = useAuth();
+    const authed = useAuthed();
     const [filter, setFilter] = useState<OrderStatus | "all">("all");
     const [page, setPage] = useState(1);
-    const [data, setData] = useState<OrdersPage | null>(null);
+    const cacheKey = `orders:${filter}:${page}`;
+    const [data, setData] = useState<OrdersPage | null>(() =>
+        readAdminCache<OrdersPage>("orders:all:1")
+    );
     const [failed, setFailed] = useState(false);
     const [reload, setReload] = useState(0);
+    const forceRef = useRef(false);
     const [openId, setOpenId] = useState<number | null>(null);
     const [busyId, setBusyId] = useState<number | null>(null);
     const [cancelId, setCancelId] = useState<number | null>(null);
     const [actionError, setActionError] = useState("");
 
-    // retry once with a fresh token when the access token has expired
-    const authed = useCallback(
-        async <T,>(request: (token: string) => Promise<T>) => {
-            try {
-                return await request(getAccessToken() ?? "");
-            } catch (error) {
-                if (!isAxiosError(error) || error.response?.status !== 401) throw error;
-                await refreshUser();
-                return request(getAccessToken() ?? "");
-            }
-        },
-        [refreshUser]
-    );
-
     useEffect(() => {
         let cancelled = false;
-        setFailed(false);
+        const force = forceRef.current;
+        forceRef.current = false;
 
-        authed((token) =>
-            getOrders(token, {
-                status: filter === "all" ? undefined : filter,
-                page,
-                size: PAGE_SIZE,
-            })
+        fetchAdminCached(
+            cacheKey,
+            () =>
+                authed((token) =>
+                    getOrders(token, {
+                        status: filter === "all" ? undefined : filter,
+                        page,
+                        size: PAGE_SIZE,
+                    })
+                ),
+            force
         )
-            .then((result) => !cancelled && setData(result))
+            .then((result) => {
+                if (!cancelled) {
+                    setData(result);
+                    setFailed(false);
+                }
+            })
             .catch(() => !cancelled && setFailed(true));
 
         return () => {
             cancelled = true;
         };
-    }, [authed, filter, page, reload]);
+    }, [authed, cacheKey, filter, page, reload]);
+
+    const triggerRefresh = () => {
+        forceRef.current = true;
+        setReload((n) => n + 1);
+    };
 
     const changeFilter = (next: OrderStatus | "all") => {
         setFilter(next);
         setPage(1);
         setOpenId(null);
-        setData(null);
+        setData(readAdminCache<OrdersPage>(`orders:${next}:1`));
+    };
+
+    const changePage = (next: number) => {
+        setPage(next);
+        setOpenId(null);
+        const cached = readAdminCache<OrdersPage>(`orders:${filter}:${next}`);
+        if (cached) setData(cached);
     };
 
     const move = async (order: AdminOrder, status: OrderStatus) => {
@@ -100,7 +117,8 @@ export default function Orders() {
         try {
             await authed((token) => updateOrderStatus(token, order.id, status));
             setCancelId(null);
-            setReload((n) => n + 1);
+            invalidateAdminCache("orders:", "overview:");
+            triggerRefresh();
         } catch (error) {
             const detail = isAxiosError(error) ? error.response?.data?.detail : null;
             setActionError(
@@ -115,15 +133,15 @@ export default function Orders() {
     const filters: (OrderStatus | "all")[] = ["all", ...(Object.keys(labels) as OrderStatus[])];
 
     return (
-        <div className="space-y-5 text-[#14110F]">
+        <div className="space-y-5 text-ink">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 className="text-2xl font-extrabold">Orders</h2>
-                    <p className="text-sm text-[#786C60]">
+                    <p className="text-sm text-muted">
                         {data ? `${data.total} ${filter === "all" ? "orders" : labels[filter].toLowerCase()}` : "Loading…"}
                     </p>
                 </div>
-                <button type="button" className="btn btn-ghost" onClick={() => setReload((n) => n + 1)}>
+                <button type="button" className="btn btn-ghost" onClick={triggerRefresh}>
                     <RefreshCw size={16} aria-hidden="true" /> Refresh
                 </button>
             </div>
@@ -137,8 +155,8 @@ export default function Orders() {
                         onClick={() => changeFilter(item)}
                         className={`min-h-[40px] rounded-full border px-4 text-sm font-semibold transition ${
                             filter === item
-                                ? "border-[#14110F] bg-[#14110F] text-[#FFFAF2]"
-                                : "border-[#EEE3D4] bg-white hover:bg-[#F7EEE0]"
+                                ? "border-ink bg-ink text-cream"
+                                : "border-line bg-white hover:bg-cream-2"
                         }`}
                     >
                         {item === "all" ? "All" : labels[item]}
@@ -152,24 +170,24 @@ export default function Orders() {
                 </p>
             )}
 
-            {failed ? (
-                <div role="alert" className="rounded-2xl border border-[#EEE3D4] bg-white p-6">
+            {failed && !data ? (
+                <div role="alert" className="rounded-2xl border border-line bg-white p-6">
                     <p className="font-bold">Couldn’t load orders.</p>
-                    <p className="mt-1 text-sm text-[#786C60]">Check that the API is running, then try again.</p>
-                    <button type="button" className="btn btn-primary mt-4" onClick={() => setReload((n) => n + 1)}>
+                    <p className="mt-1 text-sm text-muted">Check that the API is running, then try again.</p>
+                    <button type="button" className="btn btn-primary mt-4" onClick={triggerRefresh}>
                         Try again
                     </button>
                 </div>
             ) : !data ? (
-                <p role="status" className="text-sm text-[#786C60]">Loading orders…</p>
+                <p role="status" className="text-sm text-muted">Loading orders…</p>
             ) : data.items.length === 0 ? (
-                <p className="rounded-2xl border border-[#EEE3D4] bg-white p-6 text-sm text-[#786C60]">
+                <p className="rounded-2xl border border-line bg-white p-6 text-sm text-muted">
                     No orders here yet.
                 </p>
             ) : (
-                <div className="overflow-x-auto rounded-2xl border border-[#EEE3D4] bg-white">
+                <div className="overflow-x-auto rounded-2xl border border-line bg-white">
                     <table className="w-full whitespace-nowrap text-left text-sm">
-                        <thead className="bg-[#FFFAF2] text-[#786C60]">
+                        <thead className="bg-cream text-muted">
                             <tr>
                                 {["Order", "Date", "Phone", "Payment", "Status", "Total", ""].map((h, i) => (
                                     <th key={i} className="px-4 py-3 font-medium">
@@ -186,7 +204,7 @@ export default function Orders() {
 
                                 return (
                                     <Fragment key={order.id}>
-                                        <tr className="border-t border-[#EEE3D4]">
+                                        <tr className="border-t border-line">
                                             <td className="px-4 py-3 font-bold">#{order.id}</td>
                                             <td className="px-4">{dateTime(order.created_at)}</td>
                                             <td className="px-4">{order.phone}</td>
@@ -203,7 +221,7 @@ export default function Orders() {
                                                     aria-expanded={isOpen}
                                                     aria-label={`${isOpen ? "Hide" : "Show"} details of order ${order.id}`}
                                                     onClick={() => setOpenId(isOpen ? null : order.id)}
-                                                    className="grid h-9 w-9 place-items-center rounded-lg hover:bg-[#F7EEE0]"
+                                                    className="grid h-9 w-9 place-items-center rounded-lg hover:bg-cream-2"
                                                 >
                                                     <ChevronDown
                                                         size={18}
@@ -215,7 +233,7 @@ export default function Orders() {
                                         </tr>
 
                                         {isOpen && (
-                                            <tr className="bg-[#FFFAF2]">
+                                            <tr className="bg-cream">
                                                 <td colSpan={7} className="whitespace-normal px-4 py-5">
                                                     <div className="grid gap-6 md:grid-cols-2">
                                                         <div>
@@ -229,12 +247,12 @@ export default function Orders() {
                                                                 ))}
                                                             </ul>
                                                             {order.discount > 0 && (
-                                                                <p className="mt-2 flex justify-between border-t border-[#EEE3D4] pt-2">
+                                                                <p className="mt-2 flex justify-between border-t border-line pt-2">
                                                                     <span>Discount</span>
                                                                     <span>−{money(order.discount)}</span>
                                                                 </p>
                                                             )}
-                                                            <p className="mt-2 flex justify-between border-t border-[#EEE3D4] pt-2">
+                                                            <p className="mt-2 flex justify-between border-t border-line pt-2">
                                                                 <span>Delivery fee</span>
                                                                 <span>{money(order.delivery_fee ?? 0)}</span>
                                                             </p>
@@ -321,16 +339,16 @@ export default function Orders() {
                         type="button"
                         className="btn btn-ghost"
                         disabled={page <= 1}
-                        onClick={() => setPage((p) => p - 1)}
+                        onClick={() => changePage(page - 1)}
                     >
                         Previous
                     </button>
-                    <span className="text-[#786C60]">Page {page} of {pages}</span>
+                    <span className="text-muted">Page {page} of {pages}</span>
                     <button
                         type="button"
                         className="btn btn-ghost"
                         disabled={page >= pages}
-                        onClick={() => setPage((p) => p + 1)}
+                        onClick={() => changePage(page + 1)}
                     >
                         Next
                     </button>

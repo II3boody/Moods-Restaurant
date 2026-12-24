@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import useAuthed from "@/hooks/useAuthed";
 import { apiError } from "@/services/catalog";
@@ -13,7 +13,12 @@ import {
 } from "@/services/admin-pages";
 import { FilterTabs, ListState, PageHeader, Pagination } from "../AdminUI";
 import MessageRow from "./MessageRow";
-import { readAdminCache } from "@/lib/admin-cache";
+import {
+    fetchAdminCached,
+    invalidateAdminCache,
+    readAdminCache,
+    writeAdminCache,
+} from "@/lib/admin-cache";
 
 const PAGE_SIZE = 15;
 type Filter = "all" | "unread";
@@ -24,11 +29,13 @@ export default function Messages() {
 
     const [filter, setFilter] = useState<Filter>("all");
     const [page, setPage] = useState(1);
+    const cacheKey = `messages:${filter}:${page}`;
     const [data, setData] = useState<Page<ContactMessage> | null>(() =>
         readAdminCache<Page<ContactMessage>>("messages:all:1")
     );
     const [failed, setFailed] = useState(false);
     const [reload, setReload] = useState(0);
+    const forceRef = useRef(false);
     const [openId, setOpenId] = useState<number | null>(null);
     const [busyId, setBusyId] = useState<number | null>(null);
     const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
@@ -36,39 +43,57 @@ export default function Messages() {
 
     useEffect(() => {
         let cancelled = false;
-        setFailed(false);
-        authed((token) =>
-            getMessages(token, {
-                unread_only: filter === "unread",
-                page,
-                size: PAGE_SIZE,
-            })
+        const force = forceRef.current;
+        forceRef.current = false;
+
+        fetchAdminCached(
+            cacheKey,
+            () =>
+                authed((token) =>
+                    getMessages(token, {
+                        unread_only: filter === "unread",
+                        page,
+                        size: PAGE_SIZE,
+                    })
+                ),
+            force
         )
-            .then((result) => !cancelled && setData(result))
+            .then((result) => {
+                if (!cancelled) {
+                    setData(result);
+                    setFailed(false);
+                }
+            })
             .catch(() => !cancelled && setFailed(true));
         return () => {
             cancelled = true;
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [filter, page, reload]);
+    }, [authed, cacheKey, filter, page, reload]);
+
+    const triggerRefresh = () => {
+        forceRef.current = true;
+        setReload((n) => n + 1);
+    };
 
     const toggleOpen = async (message: ContactMessage) => {
         const opening = openId !== message.id;
         setOpenId(opening ? message.id : null);
         if (opening && !message.is_read) {
             // Opening a message marks it read, like any inbox.
-            setData((current) =>
-                current
-                    ? {
-                          ...current,
-                          items: current.items.map((item) =>
-                              item.id === message.id
-                                  ? { ...item, is_read: true }
-                                  : item
-                          ),
-                      }
-                    : current
-            );
+            setData((current) => {
+                if (!current) return current;
+                const updated = {
+                    ...current,
+                    items: current.items.map((item) =>
+                        item.id === message.id
+                            ? { ...item, is_read: true }
+                            : item
+                    ),
+                };
+                writeAdminCache(cacheKey, updated);
+                return updated;
+            });
+            invalidateAdminCache("overview:");
             try {
                 await authed((token) => markMessageRead(token, message.id));
             } catch {
@@ -87,7 +112,8 @@ export default function Messages() {
         try {
             await authed((token) => deleteMessage(token, message.id));
             setConfirmDeleteId(null);
-            setReload((n) => n + 1);
+            invalidateAdminCache("messages:", "overview:");
+            triggerRefresh();
         } catch (error) {
             setActionError(apiError(error));
         } finally {
@@ -99,7 +125,7 @@ export default function Messages() {
     const unreadCount = data?.items.filter((item) => !item.is_read).length ?? 0;
 
     return (
-        <div className="space-y-5 text-[#14110F]">
+        <div className="space-y-5 text-ink">
             <PageHeader
                 title={ar ? "الرسائل" : "Messages"}
                 subtitle={
@@ -107,7 +133,7 @@ export default function Messages() {
                         ? "رسائل العملاء من صفحة التواصل."
                         : "Customer messages from the contact page."
                 }
-                onRefresh={() => setReload((n) => n + 1)}
+                onRefresh={triggerRefresh}
                 ar={ar}
             />
 
@@ -117,7 +143,7 @@ export default function Messages() {
                 onChange={(value) => {
                     setFilter(value);
                     setPage(1);
-                    setData(null);
+                    setData(readAdminCache<Page<ContactMessage>>(`messages:${value}:1`));
                     setOpenId(null);
                 }}
                 options={[
@@ -139,10 +165,10 @@ export default function Messages() {
 
             <ListState
                 loading={!data && !failed}
-                failed={failed}
+                failed={failed && !data}
                 empty={Boolean(data && data.items.length === 0)}
                 ar={ar}
-                onRetry={() => setReload((n) => n + 1)}
+                onRetry={triggerRefresh}
                 emptyText={
                     filter === "unread"
                         ? ar
@@ -155,8 +181,8 @@ export default function Messages() {
             />
 
             {data && data.items.length > 0 && (
-                <div className="overflow-hidden rounded-[20px] border border-[#EEE3D4] bg-white shadow-sm">
-                    <ul className="divide-y divide-[#F3E9D7]">
+                <div className="overflow-hidden rounded-[20px] border border-line bg-white shadow-sm">
+                    <ul className="divide-y divide-line">
                         {data.items.map((message) => {
                             return (
                                 <MessageRow

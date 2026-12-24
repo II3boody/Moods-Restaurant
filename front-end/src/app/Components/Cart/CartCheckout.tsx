@@ -26,7 +26,6 @@ import useAuthed from "@/hooks/useAuthed";
 import api from "@/lib/axios";
 import { apiError } from "@/services/catalog";
 import { formatMoney, formatNumber } from "@/lib/format";
-import { getDeliveryFee } from "@/services/settings";
 import QuantityStepper from "./QuantityStepper";
 import CartThumb from "./CartThumb";
 import LocationPicker, { type PickedLocation } from "./LocationPicker";
@@ -47,12 +46,6 @@ const FORM_ID = "cart-checkout-form";
 const inputClass =
     "w-full rounded-2xl border border-line bg-cream/70 px-4 py-3 text-[0.95rem] text-ink placeholder:text-muted/80 transition focus:border-flame-deep focus:bg-white focus:outline-none focus:ring-4 focus:ring-flame/25 disabled:opacity-60";
 
-/**
- * Cart + checkout in one calm page, in the MOODS brand:
- * cream canvas, white cards, an ink summary card and flame actions.
- * Quantities use the shared stepper, delivery details are remembered
- * for the session, and mobile gets a sticky total + confirm bar.
- */
 export default function CartCheckout() {
     const ar = useLocale() === "ar";
     const t = useTranslations("Cart");
@@ -76,11 +69,8 @@ export default function CartCheckout() {
     const [error, setError] = useState("");
     const [cartError, setCartError] = useState("");
     const [confirmClear, setConfirmClear] = useState(false);
-    const [clearing, setClearing] = useState(false);
     const [cartTimedOut, setCartTimedOut] = useState(false);
 
-    /* Saved delivery places: suggested on every visit so returning
-       customers never type their address twice. */
     const [savedPlaces, setSavedPlaces] = useState<SavedAddress[]>([]);
     const [pastPlaces, setPastPlaces] = useState<PastPlace[]>([]);
     const [selectedPlaceId, setSelectedPlaceId] = useState<number | null>(null);
@@ -92,14 +82,12 @@ export default function CartCheckout() {
     const [placeMessage, setPlaceMessage] = useState("");
     const [placeError, setPlaceError] = useState("");
     const [saveWarning, setSaveWarning] = useState(false);
-    const [deliveryFee, setDeliveryFee] = useState(0);
     const clearTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const phoneValue = phone ?? user?.phone ?? "";
     const BackArrow = ar ? ArrowRight : ArrowLeft;
     const ForwardArrow = ar ? ArrowLeft : ArrowRight;
 
-    /* Restore a half-written delivery form if the user wandered off. */
     useEffect(() => {
         try {
             const raw = sessionStorage.getItem(DRAFT_KEY);
@@ -144,7 +132,6 @@ export default function CartCheckout() {
         }
     }, [draftLoaded, orderId, address, phoneValue, notes, placeLabel, coords, selectedPlaceId]);
 
-    /* The cart arrives async; show a skeleton, but never forever. */
     useEffect(() => {
         if (!isAuthenticated || cartData) return;
         const timer = setTimeout(() => setCartTimedOut(true), 5000);
@@ -154,13 +141,6 @@ export default function CartCheckout() {
     useEffect(() => {
         if (orderId) window.scrollTo({ top: 0, behavior: "smooth" });
     }, [orderId]);
-
-    // Delivery fee set by the admin in the dashboard.
-    useEffect(() => {
-        getDeliveryFee()
-            .then(setDeliveryFee)
-            .catch(() => setDeliveryFee(0));
-    }, []);
 
     useEffect(() => {
         return () => {
@@ -183,7 +163,6 @@ export default function CartCheckout() {
     };
 
     const handleClear = () => {
-        if (clearing) return;
         if (!confirmClear) {
             setConfirmClear(true);
             if (clearTimerRef.current) clearTimeout(clearTimerRef.current);
@@ -191,11 +170,7 @@ export default function CartCheckout() {
             return;
         }
         setConfirmClear(false);
-        setClearing(true);
-        setCartError("");
-        clearCart()
-            .catch(() => setCartError(t("updateFailed")))
-            .finally(() => setClearing(false));
+        runCartAction(() => clearCart());
     };
 
 
@@ -206,12 +181,12 @@ export default function CartCheckout() {
 
     const placeIsDirty = Boolean(
         selectedPlace &&
-            (address.trim() !== selectedPlace.address ||
-                phoneValue.trim() !== selectedPlace.phone ||
-                (notes.trim() || null) !== (selectedPlace.notes ?? null) ||
-                (placeLabel.trim() || null) !== (selectedPlace.label ?? null) ||
-                (coords?.lat ?? null) !== (selectedPlace.latitude ?? null) ||
-                (coords?.lng ?? null) !== (selectedPlace.longitude ?? null))
+        (address.trim() !== selectedPlace.address ||
+            phoneValue.trim() !== selectedPlace.phone ||
+            (notes.trim() || null) !== (selectedPlace.notes ?? null) ||
+            (placeLabel.trim() || null) !== (selectedPlace.label ?? null) ||
+            (coords?.lat ?? null) !== (selectedPlace.latitude ?? null) ||
+            (coords?.lng ?? null) !== (selectedPlace.longitude ?? null))
     );
 
     const fillFromPlace = (place: {
@@ -320,8 +295,8 @@ export default function CartCheckout() {
         try {
             const saved = selectedPlaceId
                 ? await authed((token) =>
-                      updateSavedAddress(token, selectedPlaceId, placeInput())
-                  )
+                    updateSavedAddress(token, selectedPlaceId, placeInput())
+                )
                 : await authed((token) => createSavedAddress(token, placeInput()));
             setSavedPlaces((current) => {
                 const others = current
@@ -383,19 +358,6 @@ export default function CartCheckout() {
     const submit = async (e: FormEvent) => {
         e.preventDefault();
         if (sending) return;
-        // A map-picked address can be as short as just the city name, and
-        // the browser does not enforce minLength on values set from code,
-        // so check here and explain instead of showing a raw API error.
-        if (address.trim().length < 5) {
-            setError(t("addressTooShort"));
-            document.getElementById("checkout-address")?.focus();
-            return;
-        }
-        if (phoneValue.trim().length < 7) {
-            setError(t("phoneTooShort"));
-            document.getElementById("checkout-phone")?.focus();
-            return;
-        }
         setSending(true);
         setError("");
         try {
@@ -469,20 +431,18 @@ export default function CartCheckout() {
                                         {index > 0 && (
                                             <span
                                                 aria-hidden="true"
-                                                className={`mx-2 h-0.5 w-8 rounded-full sm:w-14 ${
-                                                    done || active ? "bg-flame" : "bg-line"
-                                                }`}
+                                                className={`mx-2 h-0.5 w-8 rounded-full sm:w-14 ${done || active ? "bg-flame" : "bg-line"
+                                                    }`}
                                             />
                                         )}
                                         <span className="flex items-center gap-2">
                                             <span
-                                                className={`grid h-8 w-8 place-items-center rounded-full text-xs font-extrabold ${
-                                                    done
-                                                        ? "bg-ok text-white"
-                                                        : active
-                                                          ? "bg-ink text-flame"
-                                                          : "border border-line bg-white text-muted"
-                                                }`}
+                                                className={`grid h-8 w-8 place-items-center rounded-full text-xs font-extrabold ${done
+                                                    ? "bg-ok text-white"
+                                                    : active
+                                                        ? "bg-ink text-flame"
+                                                        : "border border-line bg-white text-muted"
+                                                    }`}
                                             >
                                                 {done ? (
                                                     <Check size={15} />
@@ -491,9 +451,8 @@ export default function CartCheckout() {
                                                 )}
                                             </span>
                                             <span
-                                                className={`text-sm font-bold ${
-                                                    active ? "text-ink" : "text-muted"
-                                                }`}
+                                                className={`text-sm font-bold ${active ? "text-ink" : "text-muted"
+                                                    }`}
                                             >
                                                 {label}
                                             </span>
@@ -570,9 +529,6 @@ export default function CartCheckout() {
                 <p className="mx-auto mt-3 max-w-sm leading-8 text-muted" role="status">
                     {t("successText", { id: formatNumber(orderId, ar) })}
                 </p>
-                <p className="mx-auto mt-3 max-w-sm text-sm font-semibold leading-7 text-muted">
-                    {t("successEmail")}
-                </p>
                 {saveWarning && (
                     <p className="mx-auto mt-4 max-w-sm rounded-2xl bg-flame-soft/70 px-4 py-3 text-sm font-semibold leading-7 text-ink-2">
                         {t("saveWarning")}
@@ -639,7 +595,7 @@ export default function CartCheckout() {
                     <span aria-hidden="true" className="opacity-60">
                         •
                     </span>
-                    <span className="tabular-nums">{formatMoney(cartData.total + deliveryFee, ar)}</span>
+                    <span className="tabular-nums">{formatMoney(cartData.total, ar)}</span>
                 </>
             )}
         </button>
@@ -664,24 +620,14 @@ export default function CartCheckout() {
                         <button
                             type="button"
                             onClick={handleClear}
-                            disabled={sending || clearing}
-                            aria-busy={clearing}
-                            className={`ms-auto inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 text-sm font-bold transition disabled:opacity-50 ${
-                                confirmClear
-                                    ? "bg-bad text-white"
-                                    : "text-muted hover:bg-bad/10 hover:text-bad"
-                            }`}
+                            disabled={sending}
+                            className={`ms-auto inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 text-sm font-bold transition disabled:opacity-50 ${confirmClear
+                                ? "bg-bad text-white"
+                                : "text-muted hover:bg-bad/10 hover:text-bad"
+                                }`}
                         >
-                            {clearing ? (
-                                <Loader2 size={16} className="animate-spin" />
-                            ) : (
-                                <Trash2 size={16} />
-                            )}
-                            {clearing
-                                ? t("clearing")
-                                : confirmClear
-                                  ? t("clearConfirm")
-                                  : t("clearCart")}
+                            <Trash2 size={16} />
+                            {confirmClear ? t("clearConfirm") : t("clearCart")}
                         </button>
                     </div>
 
@@ -792,14 +738,6 @@ export default function CartCheckout() {
                                 {formatMoney(cartData.subtotal, ar)}
                             </dd>
                         </div>
-                        <div className="flex items-center justify-between gap-4">
-                            <dt className="text-white/65">{t("deliveryFee")}</dt>
-                            <dd className="font-bold tabular-nums">
-                                {deliveryFee > 0
-                                    ? formatMoney(deliveryFee, ar)
-                                    : t("freeDelivery")}
-                            </dd>
-                        </div>
                         {cartData.discount > 0 && (
                             <div className="flex items-center justify-between gap-4">
                                 <dt className="text-white/65">{t("discount")}</dt>
@@ -811,7 +749,7 @@ export default function CartCheckout() {
                         <div className="flex items-end justify-between gap-4 border-t border-dashed border-white/20 pt-4">
                             <dt className="font-bold">{t("total")}</dt>
                             <dd className="text-3xl font-extrabold tabular-nums text-flame">
-                                {formatMoney(cartData.total + deliveryFee, ar)}
+                                {formatMoney(cartData.total, ar)}
                             </dd>
                         </div>
                     </dl>
@@ -864,11 +802,10 @@ export default function CartCheckout() {
                                         return (
                                             <div
                                                 key={place.id}
-                                                className={`flex items-stretch gap-1 rounded-2xl border p-3 transition ${
-                                                    selected
-                                                        ? "border-flame bg-flame-soft/50 ring-2 ring-flame/40"
-                                                        : "border-line bg-cream/60 hover:border-flame/70"
-                                                }`}
+                                                className={`flex items-stretch gap-1 rounded-2xl border p-3 transition ${selected
+                                                    ? "border-flame bg-flame-soft/50 ring-2 ring-flame/40"
+                                                    : "border-line bg-cream/60 hover:border-flame/70"
+                                                    }`}
                                             >
                                                 <button
                                                     type="button"
@@ -930,11 +867,10 @@ export default function CartCheckout() {
                                         onClick={startNewPlace}
                                         disabled={sending}
                                         aria-pressed={!selectedPlaceId}
-                                        className={`flex min-h-[76px] items-center justify-center gap-2 rounded-2xl border border-dashed p-3 font-extrabold transition disabled:opacity-60 ${
-                                            !selectedPlaceId
-                                                ? "border-flame bg-flame-soft/50 text-flame-deep ring-2 ring-flame/40"
-                                                : "border-line text-ink-2 hover:border-flame hover:text-flame-deep"
-                                        }`}
+                                        className={`flex min-h-[76px] items-center justify-center gap-2 rounded-2xl border border-dashed p-3 font-extrabold transition disabled:opacity-60 ${!selectedPlaceId
+                                            ? "border-flame bg-flame-soft/50 text-flame-deep ring-2 ring-flame/40"
+                                            : "border-line text-ink-2 hover:border-flame hover:text-flame-deep"
+                                            }`}
                                     >
                                         <Plus size={18} />
                                         {t("newPlace")}
@@ -965,11 +901,10 @@ export default function CartCheckout() {
                                             type="button"
                                             onClick={() => selectPastPlace(place)}
                                             disabled={sending}
-                                            className={`rounded-2xl border p-3 text-start transition disabled:opacity-60 ${
-                                                address === place.address && !selectedPlaceId
-                                                    ? "border-flame bg-flame-soft/50 ring-2 ring-flame/40"
-                                                    : "border-line bg-cream/60 hover:border-flame/70"
-                                            }`}
+                                            className={`rounded-2xl border p-3 text-start transition disabled:opacity-60 ${address === place.address && !selectedPlaceId
+                                                ? "border-flame bg-flame-soft/50 ring-2 ring-flame/40"
+                                                : "border-line bg-cream/60 hover:border-flame/70"
+                                                }`}
                                         >
                                             <span className="line-clamp-2 block text-sm font-bold leading-6 text-ink">
                                                 {place.address}
@@ -1164,7 +1099,7 @@ export default function CartCheckout() {
                     <div className="min-w-0 flex-1 ps-2">
                         <p className="text-xs font-semibold text-white/60">{t("total")}</p>
                         <p className="truncate text-lg font-extrabold tabular-nums text-flame">
-                            {formatMoney(cartData.total + deliveryFee, ar)}
+                            {formatMoney(cartData.total, ar)}
                         </p>
                     </div>
                     {submitButton("shrink-0 px-6")}

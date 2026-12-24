@@ -23,21 +23,23 @@ export default function Navbar() {
     const { cartData } = useCart();
     const cartCount = cartData?.items_count ?? 0;
 
-    const isAdmin = Boolean(
+    const isStaff = Boolean(
         isAuthenticated &&
         user?.is_active &&
-        user.role === "super_admin"
+        (user.role === "admin" || user.role === "super_admin")
     );
 
     const accountHref = !isAuthenticated
         ? "/login"
-        : isAdmin
-            ? "/admin"
-            : "/";
+        : !user?.is_active
+            ? "/"
+            : isStaff
+                ? "/admin"
+                : "/dashboard";
 
     const accountLabel = !isAuthenticated
         ? "Account"
-        : isAdmin
+        : isStaff
             ? "Dashboard"
             : user?.full_name || "Account";
 

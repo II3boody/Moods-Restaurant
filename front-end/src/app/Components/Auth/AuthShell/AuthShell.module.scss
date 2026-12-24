@@ -8,14 +8,14 @@
     padding: clamp(48px, 7vw, 88px) 24px 112px;
     background: rgb(var(--cream-2));
 
-    // sawtooth rising from the footer
+    // Sawtooth rising from the footer, with the footer's theme-aware color
     &::after {
         content: "";
         position: absolute;
         bottom: -1px;
         inset-inline: 0;
         height: calc(var(--spike) + 1px);
-        background: rgb(var(--ink));
+        background: var(--footer-bg);
         mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--spike) * 2) 100%;
     }
 }
@@ -26,7 +26,7 @@
     width: min(1040px, 100%);
     overflow: hidden;
     border-radius: 24px;
-    background: #fff;
+    background: rgb(var(--surface));
     box-shadow: 0 30px 60px -30px rgb(var(--ink) / 0.3);
 }
 
@@ -59,8 +59,8 @@
         }
 
         &[aria-current="page"] {
-            background: rgb(var(--ink));
-            color: rgb(var(--cream));
+            background: #14110f;
+            color: #fffaf2;
         }
     }
 }
@@ -74,14 +74,14 @@
     background: rgb(var(--flame));
     color: rgb(var(--ink));
 
-    // torn ticket edge between the two halves
+    // Keep the ticket edge aligned with the adjacent form surface in both themes
     &::before {
         content: "";
         position: absolute;
         inset-block: 0;
         inset-inline-start: 0;
         width: 16px;
-        background: #fff;
+        background: rgb(var(--surface));
         mask: conic-gradient(from 225deg at right, #000 90deg, #0000 0) 0 50% / 16px 32px;
     }
 

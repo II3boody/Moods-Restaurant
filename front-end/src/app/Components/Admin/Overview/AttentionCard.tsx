@@ -23,15 +23,15 @@ export default function AttentionCard({
     ];
 
     return (
-        <section className="rounded-2xl bg-[#14110F] p-6 text-[#FFFAF2]">
+        <section className="rounded-2xl bg-ink p-6 text-cream">
             <h3 className="font-bold">{t("waitingTitle")}</h3>
             <dl className="mt-4 grid grid-cols-2 gap-5 lg:grid-cols-4">
                 {items.map(({ key, label, value }) => (
                     <div key={key} className="flex flex-col-reverse">
-                        <dt className="text-sm text-[#D8CCBD]">{label}</dt>
+                        <dt className="text-sm text-muted">{label}</dt>
                         <dd
                             className={`text-4xl font-extrabold tabular-nums ${
-                                value ? "text-[#FBB04D]" : ""
+                                value ? "text-flame" : ""
                             }`}
                         >
                             {formatNumber(value)}

@@ -15,13 +15,19 @@ import useAuth from "@/context/Auth/useAuth";
 import useAuthed from "@/hooks/useAuthed";
 import api from "@/lib/axios";
 import { apiError } from "@/services/catalog";
-import { getSiteSettings, updateSiteSettings } from "@/services/settings";
+import { getSiteSettings, updateSiteSettings, type SiteSettings } from "@/services/settings";
+import ThemeToggle from "@/app/Components/ThemeToggle/ThemeToggle";
+import {
+    fetchAdminCached,
+    readAdminCache,
+    writeAdminCache,
+} from "@/lib/admin-cache";
 
 const PAGE_SIZE_KEY = "moods-admin-page-size";
-const card = "rounded-[20px] border border-[#EEE3D4] bg-white p-6 shadow-sm";
-const label = "block text-sm font-bold text-[#14110F]";
+const card = "rounded-[20px] border border-line bg-white p-6 shadow-sm";
+const label = "block text-sm font-bold text-ink";
 const saveButton =
-    "inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#FBB04D] px-6 text-sm font-extrabold text-[#14110F] transition hover:bg-[#D97706] hover:text-white active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60";
+    "inline-flex min-h-[44px] items-center gap-2 rounded-full bg-flame px-6 text-sm font-extrabold text-ink transition hover:bg-flame-deep hover:text-white active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60";
 
 /**
  * Everything an admin can actually change, in three simple cards:
@@ -53,8 +59,14 @@ export default function Settings() {
     const [passwordMessage, setPasswordMessage] = useState("");
     const [passwordError, setPasswordError] = useState("");
 
-    const [deliveryFee, setDeliveryFee] = useState("0");
-    const [ordersEmail, setOrdersEmail] = useState("");
+    const [deliveryFee, setDeliveryFee] = useState(() => {
+        const cached = readAdminCache<SiteSettings>("settings:site");
+        return String(cached?.delivery_fee ?? 0);
+    });
+    const [ordersEmail, setOrdersEmail] = useState(() => {
+        const cached = readAdminCache<SiteSettings>("settings:site");
+        return cached?.orders_email ?? "";
+    });
     const [savingRestaurant, setSavingRestaurant] = useState(false);
     const [restaurantMessage, setRestaurantMessage] = useState("");
     const [restaurantError, setRestaurantError] = useState("");
@@ -191,7 +203,9 @@ export default function Settings() {
     };
 
     useEffect(() => {
-        authed((token) => getSiteSettings(token))
+        fetchAdminCached("settings:site", () =>
+            authed((token) => getSiteSettings(token))
+        )
             .then((settings) => {
                 setDeliveryFee(String(settings.delivery_fee ?? 0));
                 setOrdersEmail(settings.orders_email ?? "");
@@ -215,6 +229,7 @@ export default function Settings() {
                     orders_email: ordersEmail.trim() || null,
                 })
             );
+            writeAdminCache("settings:site", saved);
             setDeliveryFee(String(saved.delivery_fee));
             setOrdersEmail(saved.orders_email ?? "");
             setRestaurantMessage(
@@ -239,12 +254,12 @@ export default function Settings() {
 
     const sectionTitle = (icon: ReactNode, title: string, hint: string) => (
         <div className="flex items-start gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#FEECD0] text-[#D97706]">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-flame-soft text-flame-deep">
                 {icon}
             </span>
             <div>
                 <h3 className="font-extrabold">{title}</h3>
-                <p className="mt-0.5 text-sm text-[#786C60]">{hint}</p>
+                <p className="mt-0.5 text-sm text-muted">{hint}</p>
             </div>
         </div>
     );
@@ -265,10 +280,10 @@ export default function Settings() {
     );
 
     return (
-        <div className="mx-auto w-full max-w-5xl space-y-5 text-[#14110F]">
+        <div className="mx-auto w-full max-w-5xl space-y-5 text-ink">
             <div>
                 <h2 className="text-2xl font-extrabold">{t("title")}</h2>
-                <p className="mt-1 text-sm text-[#786C60]">
+                <p className="mt-1 text-sm text-muted">
                     {ar
                         ? "كل اللي تقدر تعدّله في مكان واحد: حسابك، كلمة السر، وتفضيلات العرض."
                         : "Everything you can change, in one place: your account, password, and display preferences."}
@@ -323,7 +338,7 @@ export default function Settings() {
                             required
                             autoComplete="email"
                         />
-                        <span className="mt-1 block text-xs font-semibold text-[#786C60]">
+                        <span className="mt-1 block text-xs font-semibold text-muted">
                             {ar
                                 ? "ده الإيميل اللي بيوصله كود تغيير كلمة السر، خليه إيميل حقيقي بتفتحه."
                                 : "Password change codes are sent here, so keep it a real inbox you open."}
@@ -332,7 +347,7 @@ export default function Settings() {
                     <dl className="grid gap-4 text-sm sm:grid-cols-2">
                         <div>
                             <dt className="font-bold">{ar ? "الصلاحية" : "Role"}</dt>
-                            <dd className="mt-1 text-[#786C60]">{user?.role || "—"}</dd>
+                            <dd className="mt-1 text-muted">{user?.role || "—"}</dd>
                         </div>
                     </dl>
                     {feedback(profileMessage, profileError)}
@@ -356,7 +371,7 @@ export default function Settings() {
                             type="button"
                             onClick={requestOtp}
                             disabled={sendingOtp || resendIn > 0}
-                            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#14110F] px-5 text-sm font-extrabold text-[#FBB04D] transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-ink px-5 text-sm font-extrabold text-flame transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             {sendingOtp && <Loader2 size={17} className="animate-spin" />}
                             {otpSentTo
@@ -371,7 +386,7 @@ export default function Settings() {
                                   ? "ابعتلي كود التأكيد"
                                   : "Email me a code"}
                         </button>
-                        <span className="text-sm text-[#786C60]">
+                        <span className="text-sm text-muted">
                             {ar
                                 ? `الكود بيتبعت على إيميل حسابك (${user?.email ?? ""}).`
                                 : `The code goes to your account email (${user?.email ?? ""}).`}
@@ -452,7 +467,7 @@ export default function Settings() {
                                 onChange={(e) => setDeliveryFee(e.target.value)}
                                 required
                             />
-                            <span className="mt-1 block text-xs font-semibold text-[#786C60]">
+                            <span className="mt-1 block text-xs font-semibold text-muted">
                                 {ar ? "اكتب 0 لو التوصيل مجاني." : "Use 0 for free delivery."}
                             </span>
                         </label>
@@ -467,7 +482,7 @@ export default function Settings() {
                                 placeholder="orders@moods.com"
                                 autoComplete="email"
                             />
-                            <span className="mt-1 block text-xs font-semibold text-[#786C60]">
+                            <span className="mt-1 block text-xs font-semibold text-muted">
                                 {ar
                                     ? "العميل بيوصله تأكيد على إيميله هو كمان."
                                     : "Customers also get a confirmation at their own email."}
@@ -490,6 +505,9 @@ export default function Settings() {
                     ar ? "تفضيلات العرض" : "Display",
                     ar ? "بتتحفظ على المتصفح ده بس." : "Saved in this browser only."
                 )}
+                <div className="mt-5 border-b border-line pb-5">
+                    <ThemeToggle ar={ar} />
+                </div>
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
                     <label className={label}>
                         {ar ? "لغة الداشبورد" : "Dashboard language"}

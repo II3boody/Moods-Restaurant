@@ -20,7 +20,7 @@ export default function MostOrderedList({
             <h3 className="font-extrabold">{t("mostOrdered")}</h3>
 
             {items.length === 0 ? (
-                <p className="mt-3 text-sm text-[#786C60]">{t("noOrders")}</p>
+                <p className="mt-3 text-sm text-muted">{t("noOrders")}</p>
             ) : (
                 <ol className="mt-4 space-y-3 text-sm">
                     {items.map((item, index) => (
@@ -29,7 +29,7 @@ export default function MostOrderedList({
                             className="flex items-center justify-between gap-3"
                         >
                             <span className="min-w-0 truncate">
-                                <span className="me-2 font-bold text-[#D97706] tabular-nums">
+                                <span className="me-2 font-bold text-flame-deep tabular-nums">
                                     {formatNumber(index + 1)}.
                                 </span>
                                 {item.name}

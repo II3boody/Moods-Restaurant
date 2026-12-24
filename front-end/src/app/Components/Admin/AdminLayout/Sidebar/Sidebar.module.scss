@@ -33,7 +33,7 @@
     flex-shrink: 0;
     border-radius: 12px;
     background: #fbb04d;
-    color: #14110f;
+    color: rgb(var(--ink));
 }
 
 .logoText {
@@ -89,13 +89,13 @@
 }
 
 .active {
-    color: #14110f;
+    color: rgb(var(--ink));
     background: linear-gradient(135deg, #ffc46b, #fbb04d);
     font-weight: 800;
     box-shadow: 0 8px 20px rgb(251 176 77 / 0.28);
 
     &:hover {
-        color: #14110f;
+        color: rgb(var(--ink));
         background: linear-gradient(135deg, #ffc46b, #fbb04d);
     }
 }
@@ -125,7 +125,7 @@
     flex-shrink: 0;
     border-radius: 50%;
     background: #fbb04d;
-    color: #14110f;
+    color: rgb(var(--ink));
     font-size: 16px;
     font-weight: 800;
 }

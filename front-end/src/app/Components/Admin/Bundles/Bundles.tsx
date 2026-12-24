@@ -99,10 +99,10 @@ export default function Bundles() {
         </label>
     );
 
-    const card = "space-y-3 rounded-2xl border border-[#EEE3D4] bg-white p-5";
+    const card = "space-y-3 rounded-2xl border border-line bg-white p-5";
 
     return (
-        <div className="space-y-4 text-[#14110F]">
+        <div className="space-y-4 text-ink">
             {(error || fileError) && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{fileError || error}</p>}
 
             {editing ? (
@@ -112,15 +112,15 @@ export default function Bundles() {
                     <section className={card}>
                         <h3 className="font-extrabold">{ar ? "1. العرض فيه إيه؟" : "1. What’s in the offer?"}</h3>
                         {lines.length > 0 && (
-                            <p className="rounded-xl bg-[#FFF3DF] p-3 text-sm font-bold">{lines.map((l) => `${l.quantity} × ${l.name}`).join(" + ")}</p>
+                            <p className="rounded-xl bg-cream-2 p-3 text-sm font-bold">{lines.map((l) => `${l.quantity} × ${l.name}`).join(" + ")}</p>
                         )}
                         <input className="input" placeholder={ar ? "دوّر على منتج" : "Search products"} value={search} onChange={(e) => setSearch(e.target.value)} />
-                        <ul className="max-h-72 divide-y divide-[#EEE3D4] overflow-y-auto">
+                        <ul className="max-h-72 divide-y divide-line overflow-y-auto">
                             {found.map((p) => {
                                 const quantity = lines.find((l) => l.product_id === p.id)?.quantity ?? 0;
                                 return (
                                     <li key={p.id} className="flex items-center gap-2 py-1 text-sm">
-                                        <span className="me-auto">{(ar && p.name_ar) || p.name} <span className="text-[#786C60]">· {p.price} EGP</span></span>
+                                        <span className="me-auto">{(ar && p.name_ar) || p.name} <span className="text-muted">· {p.price} EGP</span></span>
                                         {quantity > 0 ? (
                                             <span className="flex items-center gap-1" dir="ltr">
                                                 <button type="button" className="btn btn-ghost" aria-label={`Remove one ${p.name}`} onClick={() => setQuantity(p, quantity - 1)}>−</button>
@@ -138,7 +138,7 @@ export default function Bundles() {
 
                     <section className={card}>
                         <h3 className="font-extrabold">{ar ? "2. السعر" : "2. Price"}</h3>
-                        <p className="text-sm text-[#786C60]">{ar ? "سعرهم منفصلين" : "Bought separately"}: {original} EGP</p>
+                        <p className="text-sm text-muted">{ar ? "سعرهم منفصلين" : "Bought separately"}: {original} EGP</p>
                         <div className="flex flex-wrap items-center gap-2">
                             <input className="input !w-32" type="number" min="0" aria-label="Offer price" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
                             {[10, 15, 20].map((percent) => (
@@ -181,7 +181,7 @@ export default function Bundles() {
 
                     {badDates && <p role="alert" className="text-sm text-red-700">{ar ? "تاريخ النهاية قبل البداية." : "The end date is before the start date."}</p>}
 
-                    <div className="sticky bottom-3 flex flex-wrap items-center gap-3 rounded-2xl bg-[#14110F] p-3 text-sm text-white shadow-lg">
+                    <div className="sticky bottom-3 flex flex-wrap items-center gap-3 rounded-2xl bg-ink p-3 text-sm text-white shadow-lg">
                         <span className="me-auto">{missing.length ? `${ar ? "ناقص" : "Still needed"}: ${missing.join(ar ? "، " : ", ")}` : ar ? "جاهز للحفظ" : "Ready to save"}</span>
                         <label><input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} /> {ar ? "مفعّل" : "Active"}</label>
                         <button type="button" className="btn btn-primary" disabled={busy || !valid} onClick={submit}>{busy ? "…" : ar ? "حفظ العرض" : "Save offer"}</button>
@@ -197,13 +197,13 @@ export default function Bundles() {
                                 const expired = !!b.end_date && b.end_date < new Date().toLocaleDateString("en-CA");
                                 const status = b.is_live ? (ar ? "شغال" : "Live") : !b.is_active ? (ar ? "متوقف" : "Off") : expired ? (ar ? "انتهى" : "Expired") : ar ? "مش متاح لسه" : "Not live";
                                 return (
-                                    <li key={b.id} className="flex flex-col overflow-hidden rounded-2xl border border-[#EEE3D4] bg-white text-sm">
-                                        <div className="relative h-40 bg-[#F7EEE0]">
+                                    <li key={b.id} className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white text-sm">
+                                        <div className="relative h-40 bg-cream-2">
                                             {src && (
                                                 // eslint-disable-next-line @next/next/no-img-element
                                                 <img src={src} alt="" className="h-full w-full object-cover" />
                                             )}
-                                            <span className={`absolute start-3 top-3 rounded-full px-3 py-1 text-xs font-bold ${b.is_live ? "bg-green-600 text-white" : "bg-white text-[#786C60]"}`}>{status}</span>
+                                            <span className={`absolute start-3 top-3 rounded-full px-3 py-1 text-xs font-bold ${b.is_live ? "bg-green-600 text-white" : "bg-white text-muted"}`}>{status}</span>
                                             <label className="btn btn-ghost absolute bottom-2 end-2 cursor-pointer bg-white">{src ? (ar ? "غيّر الصورة" : "Change image") : ar ? "ضيف صورة" : "Add image"}
                                                 <input type="file" className="sr-only" accept="image/png,image/jpeg,image/webp" disabled={busy}
                                                     onChange={(e) => { pick(e.target.files?.[0], (f) => upload(b.id, f)); e.target.value = ""; }} />
@@ -211,7 +211,7 @@ export default function Bundles() {
                                         </div>
                                         <div className="flex flex-1 flex-col gap-2 p-4">
                                             <h3 className="text-base font-extrabold">{(ar && b.name_ar) || b.name}</h3>
-                                            <p className="text-[#786C60]">{b.items.map((i) => `${i.quantity} × ${(ar && i.product.name_ar) || i.product.name}`).join(" + ")}</p>
+                                            <p className="text-muted">{b.items.map((i) => `${i.quantity} × ${(ar && i.product.name_ar) || i.product.name}`).join(" + ")}</p>
                                             <div className="flex flex-wrap items-center gap-2">
                                                 <label className="flex items-center gap-2 font-bold">{ar ? "السعر" : "Price"}
                                                     <input className="input !w-24" type="number" min="0" value={prices[b.id] ?? b.price}
@@ -224,8 +224,8 @@ export default function Bundles() {
                                                     <span className="font-bold text-green-700">{ar ? "وفّر" : "Saves"} {b.savings}</span>
                                                 )}
                                             </div>
-                                            {(b.start_date || b.end_date) && <p className="text-xs text-[#786C60]" dir="ltr">{b.start_date ?? "…"} → {b.end_date ?? "…"}</p>}
-                                            <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-[#EEE3D4] pt-3">
+                                            {(b.start_date || b.end_date) && <p className="text-xs text-muted" dir="ltr">{b.start_date ?? "…"} → {b.end_date ?? "…"}</p>}
+                                            <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-line pt-3">
                                                 <label className="me-auto"><input type="checkbox" checked={b.is_active} disabled={busy} onChange={() => save(b.id, { is_active: !b.is_active })} /> {ar ? "مفعّل" : "Active"}</label>
                                                 <button type="button" className="btn btn-ghost" onClick={() => open(b)}>{ar ? "تعديل المحتوى" : "Edit offer"}</button>
                                                 <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => deleting === b.id ? remove(b.id) : setDeleting(b.id)}>

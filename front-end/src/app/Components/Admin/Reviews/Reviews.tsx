@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import useAuthed from "@/hooks/useAuthed";
 import { apiError } from "@/services/catalog";
@@ -13,7 +13,11 @@ import {
 } from "@/services/admin-pages";
 import { FilterTabs, ListState, PageHeader, Pagination } from "../AdminUI";
 import ReviewCard from "./ReviewCard";
-import { readAdminCache } from "@/lib/admin-cache";
+import {
+    fetchAdminCached,
+    invalidateAdminCache,
+    readAdminCache,
+} from "@/lib/admin-cache";
 
 const PAGE_SIZE = 15;
 type Filter = "all" | "pending" | "approved";
@@ -24,33 +28,51 @@ export default function Reviews() {
 
     const [filter, setFilter] = useState<Filter>("pending");
     const [page, setPage] = useState(1);
+    const cacheKey = `reviews:${filter}:${page}`;
     const [data, setData] = useState<Page<AdminReview> | null>(() =>
         readAdminCache<Page<AdminReview>>("reviews:pending:1")
     );
     const [failed, setFailed] = useState(false);
     const [reload, setReload] = useState(0);
+    const forceRef = useRef(false);
     const [busyId, setBusyId] = useState<number | null>(null);
     const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
     const [actionError, setActionError] = useState("");
 
     useEffect(() => {
         let cancelled = false;
-        setFailed(false);
-        authed((token) =>
-            getAdminReviews(token, {
-                is_approved:
-                    filter === "all" ? undefined : filter === "approved",
-                page,
-                size: PAGE_SIZE,
-            })
+        const force = forceRef.current;
+        forceRef.current = false;
+
+        fetchAdminCached(
+            cacheKey,
+            () =>
+                authed((token) =>
+                    getAdminReviews(token, {
+                        is_approved:
+                            filter === "all" ? undefined : filter === "approved",
+                        page,
+                        size: PAGE_SIZE,
+                    })
+                ),
+            force
         )
-            .then((result) => !cancelled && setData(result))
+            .then((result) => {
+                if (!cancelled) {
+                    setData(result);
+                    setFailed(false);
+                }
+            })
             .catch(() => !cancelled && setFailed(true));
         return () => {
             cancelled = true;
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [filter, page, reload]);
+    }, [authed, cacheKey, filter, page, reload]);
+
+    const triggerRefresh = () => {
+        forceRef.current = true;
+        setReload((n) => n + 1);
+    };
 
     const act = async (
         review: AdminReview,
@@ -61,7 +83,8 @@ export default function Reviews() {
         try {
             await authed(action);
             setConfirmDeleteId(null);
-            setReload((n) => n + 1);
+            invalidateAdminCache("reviews:", "overview:");
+            triggerRefresh();
         } catch (error) {
             setActionError(apiError(error));
         } finally {
@@ -72,7 +95,7 @@ export default function Reviews() {
     const pages = data ? Math.max(1, Math.ceil(data.total / data.size)) : 1;
 
     return (
-        <div className="space-y-5 text-[#14110F]">
+        <div className="space-y-5 text-ink">
             <PageHeader
                 title={ar ? "الريفيوهات" : "Reviews"}
                 subtitle={
@@ -80,7 +103,7 @@ export default function Reviews() {
                         ? "راجع ريفيوهات العملاء ووافق عليها عشان تظهر في الموقع."
                         : "Approve customer reviews so they show on the site."
                 }
-                onRefresh={() => setReload((n) => n + 1)}
+                onRefresh={triggerRefresh}
                 ar={ar}
             />
 
@@ -90,7 +113,7 @@ export default function Reviews() {
                 onChange={(value) => {
                     setFilter(value);
                     setPage(1);
-                    setData(null);
+                    setData(readAdminCache<Page<AdminReview>>(`reviews:${value}:1`));
                 }}
                 options={[
                     { value: "pending", label: ar ? "مستنية موافقة" : "Pending" },
@@ -107,10 +130,10 @@ export default function Reviews() {
 
             <ListState
                 loading={!data && !failed}
-                failed={failed}
+                failed={failed && !data}
                 empty={Boolean(data && data.items.length === 0)}
                 ar={ar}
-                onRetry={() => setReload((n) => n + 1)}
+                onRetry={triggerRefresh}
                 emptyText={
                     filter === "pending"
                         ? ar

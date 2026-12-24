@@ -1,7 +1,7 @@
 $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 
 .section {
-    --next-bg: #fffaf2;
+    --next-bg: rgb(var(--cream));
     --spike: 30px;
 
     position: relative;
@@ -13,7 +13,7 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
         #14110f;
     color: #fffaf2;
 
-    /* Bottom spikes rising from OurMission (#fffaf2) */
+    /* Bottom spikes rising from OurMission */
     &::after {
         content: "";
         position: absolute;

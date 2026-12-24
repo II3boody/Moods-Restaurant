@@ -1,9 +1,9 @@
 .section {
-    --bg: #f3e8d8;
-    --card: #fffaf2;
+    --bg: rgb(var(--cream-2));
+    --card: rgb(var(--cream));
     --line: #e8d8c3;
-    --ink: #14110f;
-    --muted: #786c60;
+    --ink: rgb(var(--ink));
+    --muted: rgb(var(--muted));
     --accent: #d97706;
 
     position: relative;
@@ -17,13 +17,15 @@
         left: 0;
         width: 100%;
         height: 65px;
-        background: #fffaf2;
-        clip-path: polygon(0 0,
-                100% 0,
-                100% 25%,
-                75% 65%,
-                45% 100%,
-                0 45%);
+        background: rgb(var(--cream));
+        clip-path: polygon(
+            0 0,
+            100% 0,
+            100% 25%,
+            75% 65%,
+            45% 100%,
+            0 45%
+        );
         pointer-events: none;
     }
 }
@@ -121,7 +123,7 @@
     &:hover {
         color: #fff;
         background: #b96508;
-        border-color: #b96508;
+        border-color: rgb(var(--flame-deep));
         transform: translateY(-3px);
     }
 }
@@ -187,9 +189,9 @@
     aspect-ratio: 1 / 1.1;
     background:
         radial-gradient(circle at 50% 42%,
-            #fffaf2 0%,
-            rgb(255 250 242 / 0%) 62%),
-        linear-gradient(160deg, #f7eee0, #ead8bd);
+            rgb(var(--cream)) 0%,
+            rgb(var(--cream) / 0%) 62%),
+        linear-gradient(160deg, rgb(var(--cream-2)), rgb(var(--cream-2)));
     isolation: isolate;
 }
 
@@ -257,9 +259,13 @@
         inset: 0;
         z-index: -1;
         content: "";
-        background:
-            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath fill='%23fffaf2' d='M0 0C34 2 64 22 100 100L0 100Z'/%3E%3C/svg%3E") left top / 100% var(--cut) no-repeat,
-            linear-gradient(#fffaf2, #fffaf2) left bottom / 100% calc(100% - var(--cut) + 1px) no-repeat;
+        background: rgb(var(--cream));
+        -webkit-mask:
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath fill='%23000' d='M0 0C34 2 64 22 100 100L0 100Z'/%3E%3C/svg%3E") left top / 100% var(--cut) no-repeat,
+            linear-gradient(#000, #000) left bottom / 100% calc(100% - var(--cut) + 1px) no-repeat;
+        mask:
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath fill='%23000' d='M0 0C34 2 64 22 100 100L0 100Z'/%3E%3C/svg%3E") left top / 100% var(--cut) no-repeat,
+            linear-gradient(#000, #000) left bottom / 100% calc(100% - var(--cut) + 1px) no-repeat;
     }
 }
 
@@ -282,13 +288,13 @@
         height: 2px;
         content: "";
         border-radius: 2px;
-        background: #e8d1ad;
+        background: rgb(var(--line));
     }
 }
 
 .name {
     margin: 0;
-    color: #211b16;
+    color: rgb(var(--ink-2));
     font-size: 18px;
     font-weight: 800;
     line-height: 1.35;
@@ -326,8 +332,8 @@
     gap: 5px;
     padding: 6px 13px;
     border-radius: 50px;
-    color: #b96508;
-    background: #fbe9cb;
+    color: rgb(var(--flame-deep));
+    background: rgb(var(--flame-soft));
     font-size: 18px;
     font-weight: 850;
 

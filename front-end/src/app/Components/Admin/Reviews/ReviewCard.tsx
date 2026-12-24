@@ -27,16 +27,16 @@ export default function ReviewCard({
     return (
         <article
             key={review.id}
-            className="flex flex-col rounded-[20px] border border-[#EEE3D4] bg-white p-5 shadow-sm"
+            className="flex flex-col rounded-[20px] border border-line bg-white p-5 shadow-sm"
         >
             <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#FEECD0] font-extrabold text-[#D97706]">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-flame-soft font-extrabold text-flame-deep">
                         {review.user_name.charAt(0).toUpperCase()}
                     </span>
                     <span>
                         <strong className="block">{review.user_name}</strong>
-                        <span className="text-xs text-[#786C60]">
+                        <span className="text-xs text-muted">
                             {dateTime(review.created_at, ar)}
                         </span>
                     </span>
@@ -68,28 +68,28 @@ export default function ReviewCard({
                         size={18}
                         className={
                             star <= review.rating
-                                ? "fill-[#FBB04D] text-[#D97706]"
-                                : "text-[#EADFCE]"
+                                ? "fill-[#FBB04D] text-flame-deep"
+                                : "text-line"
                         }
                     />
                 ))}
             </div>
 
-            <p className="mt-3 flex-1 leading-7 text-[#4A4038]">
+            <p className="mt-3 flex-1 leading-7 text-ink-3">
                 {review.comment || (
-                    <span className="text-[#786C60]">
+                    <span className="text-muted">
                         {ar ? "من غير تعليق." : "No comment."}
                     </span>
                 )}
             </p>
 
-            <div className="mt-5 flex flex-wrap gap-2 border-t border-[#F3E9D7] pt-4">
+            <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-4">
                 {review.is_approved ? (
                     <button
                         type="button"
                         disabled={busy}
                         onClick={onUnpublish}
-                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#EADFCE] px-4 text-sm font-bold text-[#6B6258] transition hover:border-amber-400 hover:text-amber-800 disabled:opacity-50"
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-line px-4 text-sm font-bold text-muted transition hover:border-amber-400 hover:text-amber-800 disabled:opacity-50"
                     >
                         <X size={16} />
                         {ar ? "اخفيه" : "Unpublish"}
@@ -99,7 +99,7 @@ export default function ReviewCard({
                         type="button"
                         disabled={busy}
                         onClick={onApprove}
-                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#FBB04D] px-4 text-sm font-extrabold text-[#14110F] transition hover:bg-[#D97706] hover:text-white disabled:opacity-50"
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-flame px-4 text-sm font-extrabold text-ink transition hover:bg-flame-deep hover:text-white disabled:opacity-50"
                     >
                         {busy ? (
                             <Loader2 size={16} className="animate-spin" />
@@ -117,7 +117,7 @@ export default function ReviewCard({
                     className={`ms-auto inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 text-sm font-bold transition disabled:opacity-50 ${
                         confirmDelete
                             ? "bg-red-600 text-white"
-                            : "text-[#786C60] hover:bg-red-50 hover:text-red-700"
+                            : "text-muted hover:bg-red-50 hover:text-red-700"
                     }`}
                 >
                     <Trash2 size={16} />

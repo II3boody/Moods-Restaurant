@@ -112,7 +112,7 @@ export default function OfferDetails({
 
     return (
         <section
-            className={`${styles.page} ${isLast ? styles.withFooterSpikes : ""}`}
+            className={`${styles.page} ${isLast ? styles.lastSection : ""}`}
             dir={isArabic ? "rtl" : "ltr"}
         >
             <div className={styles.container}>

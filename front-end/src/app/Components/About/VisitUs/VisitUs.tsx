@@ -29,12 +29,12 @@ export default function VisitUs({ about, locale }: VisitUsProps) {
     const isArabic = locale === "ar";
 
     const { sectionRef, isVisible } = useScrollReveal({
-        once: true,
+        once: false,
         threshold: 0.08,
     });
     const { sectionRef: ctaRef, isVisible: isCtaVisible } =
         useScrollReveal<HTMLDivElement>({
-            once: true,
+            once: false,
             threshold: 0.16,
         });
     const revealClass = isVisible ? styles.visible : "";

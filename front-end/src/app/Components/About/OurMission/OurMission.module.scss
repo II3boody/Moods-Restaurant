@@ -5,8 +5,8 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
     isolation: isolate;
     overflow: hidden;
     padding: 96px 0 132px;
-    background: #fffaf2;
-    color: #14110f;
+    background: rgb(var(--cream));
+    color: rgb(var(--ink));
 
     /* Concentric decorative rings (matching Home Offers) */
     &::before {
@@ -25,7 +25,7 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
         pointer-events: none;
     }
 
-    /* Jagged polygon edge leading into WhyChooseMOODS (#f3e8d8) */
+    /* Jagged polygon edge leading into WhyChooseMOODS */
     &::after {
         content: "";
         position: absolute;
@@ -33,7 +33,7 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
         left: 0;
         width: 100%;
         height: 46px;
-        background: #f3e8d8;
+        background: rgb(var(--cream-2));
         clip-path: polygon(
             0 65%,
             14% 25%,
@@ -64,7 +64,7 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 
     h2 {
         margin: 0;
-        color: #14110f;
+        color: rgb(var(--ink));
         font-size: clamp(34px, 5vw, 54px);
         font-weight: 900;
         line-height: 1.15;
@@ -128,7 +128,7 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         &:nth-child(3) {
-            background: #e6d1b5;
+            background: rgb(var(--line));
         }
     }
 }
@@ -154,11 +154,11 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
     position: relative;
     overflow: hidden;
     padding: clamp(32px, 5vw, 54px);
-    border: 1px solid #e8d8c3;
+    border: 1px solid rgb(var(--line));
     border-radius: 28px;
     background:
         radial-gradient(circle at 95% 0%, rgba(251, 176, 77, 0.16), transparent 36%),
-        #ffffff;
+        rgb(var(--surface));
     box-shadow:
         0 20px 55px rgba(20, 17, 15, 0.08),
         0 4px 12px rgba(20, 17, 15, 0.03);
@@ -219,7 +219,7 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
     border: 1px solid rgba(217, 119, 6, 0.24);
     border-radius: 999px;
     background: rgba(251, 176, 77, 0.15);
-    color: #b45309;
+    color: rgb(var(--flame-deep));
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 1.8px;

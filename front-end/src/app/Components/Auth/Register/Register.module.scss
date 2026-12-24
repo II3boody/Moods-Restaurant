@@ -1,7 +1,7 @@
 $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 
 .register {
-    --next-bg: #14110f; // Footer below (bg-ink)
+    --next-bg: var(--footer-bg);
     --spike: 30px;
 
     position: relative;
@@ -15,7 +15,7 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
     background:
         radial-gradient(circle at 8% 14%, rgba(251, 176, 77, 0.16), transparent 36%),
         radial-gradient(circle at 92% 76%, rgba(217, 119, 6, 0.1), transparent 38%),
-        #fffaf2;
+        rgb(var(--cream));
 
     /* Concentric decorative rings */
     &::before {
@@ -34,7 +34,7 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
         pointer-events: none;
     }
 
-    /* Bottom sawtooth spikes rising from Footer (#14110f) */
+    /* Bottom sawtooth spikes rising from Footer (rgb(var(--ink))) */
     &::after {
         content: "";
         position: absolute;
@@ -70,7 +70,7 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
     border-radius: 28px;
     background:
         radial-gradient(circle at 90% 0%, rgba(251, 176, 77, 0.18), transparent 38%),
-        linear-gradient(135deg, #211b17 0%, #14110f 72%);
+        linear-gradient(135deg, #211b16 0%, #14110f 72%);
     box-shadow:
         0 25px 65px rgba(35, 24, 15, 0.14),
         0 5px 15px rgba(35, 24, 15, 0.05);
@@ -99,7 +99,7 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .panelLabel {
-    color: #b7a99a;
+    color: rgb(var(--muted));
     font-size: 0.78rem;
     font-weight: 700;
     letter-spacing: 1.5px;
@@ -193,11 +193,11 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
     width: 100%;
     padding: clamp(30px, 4vw, 46px);
     overflow: hidden;
-    border: 1px solid #e6dccd;
+    border: 1px solid rgb(var(--line));
     border-radius: 28px;
     background:
         radial-gradient(circle at 96% 0%, rgba(251, 176, 77, 0.12), transparent 36%),
-        #ffffff;
+        rgb(var(--surface));
     box-shadow:
         0 25px 65px rgba(35, 24, 15, 0.08),
         0 5px 15px rgba(35, 24, 15, 0.04);

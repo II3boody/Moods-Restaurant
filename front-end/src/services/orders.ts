@@ -19,6 +19,11 @@ export type AdminOrder = {
     items: { product_name: string; unit_price: number; quantity: number }[];
 };
 
+export type CustomerOrder = Pick<
+    AdminOrder,
+    "id" | "status" | "total" | "created_at" | "items"
+>;
+
 export type OrdersPage = {
     items: AdminOrder[];
     total: number;
@@ -33,6 +38,11 @@ export async function getOrders(
     params: { status?: OrderStatus; page: number; size: number }
 ) {
     const response = await api.get<OrdersPage>("/orders", { ...auth(token), params });
+    return response.data;
+}
+
+export async function getMyOrders(token: string): Promise<CustomerOrder[]> {
+    const response = await api.get<CustomerOrder[]>("/orders/me", auth(token));
     return response.data;
 }
 

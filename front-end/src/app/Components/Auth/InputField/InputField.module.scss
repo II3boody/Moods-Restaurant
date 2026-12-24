@@ -5,7 +5,7 @@
     min-width: 0;
 
     label {
-        color: #14110f;
+        color: rgb(var(--ink));
         font-size: 0.86rem;
         font-weight: 700;
     }
@@ -24,11 +24,11 @@
         width: 100%;
         min-height: 48px;
         padding: 13px 16px;
-        border: 1px solid #e6dccd;
+        border: 1px solid rgb(var(--line));
         border-radius: 12px;
         outline: none;
-        background: #fffaf2;
-        color: #14110f;
+        background: rgb(var(--cream));
+        color: rgb(var(--ink));
         font: inherit;
         font-size: 0.94rem;
         transition:
@@ -46,7 +46,7 @@
 
         &:focus {
             border-color: #d97706;
-            background: #ffffff;
+            background: rgb(var(--surface));
             box-shadow: 0 0 0 3px rgba(251, 176, 77, 0.24);
         }
     }

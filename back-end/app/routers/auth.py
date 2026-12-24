@@ -4,7 +4,7 @@ import secrets
 from datetime import timedelta
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Header, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import select
 
@@ -17,6 +17,7 @@ from app.models import PasswordResetToken, Role, User, utcnow
 from app.schemas import (ChangePasswordIn, ForgotPasswordIn, Message, OtpSentOut, RefreshIn,
                          RegisterIn, ResetPasswordIn, Token, UserOut, UserUpdate)
 from app.services.email import send_email
+from app.services.email_templates import password_otp, password_reset, pick_lang
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
@@ -54,7 +55,8 @@ def refresh(data: RefreshIn, db: DB):
 
 
 @router.post("/forgot-password", response_model=Message, summary="Send a password reset link")
-def forgot_password(data: ForgotPasswordIn, db: DB, bg: BackgroundTasks):
+def forgot_password(data: ForgotPasswordIn, db: DB, bg: BackgroundTasks,
+                    accept_language: str | None = Header(default=None)):
     generic = Message(message="If this email exists, a reset link has been sent")
     user = db.scalar(select(User).where(User.email == data.email.lower()))
     if not user or not user.is_active:
@@ -65,9 +67,8 @@ def forgot_password(data: ForgotPasswordIn, db: DB, bg: BackgroundTasks):
         expires_at=utcnow() + timedelta(minutes=settings.RESET_TOKEN_EXPIRE_MINUTES)))
     db.commit()
     link = f"{settings.FRONTEND_URL}/reset-password?token={raw}"
-    bg.add_task(send_email, user.email, "MOODS - Reset your password",
-                f"Hi {user.full_name},\n\nReset your password using this link "
-                f"(valid for {settings.RESET_TOKEN_EXPIRE_MINUTES} minutes):\n{link}\n")
+    bg.add_task(send_email, user.email, *password_reset(
+        user.full_name, link, settings.RESET_TOKEN_EXPIRE_MINUTES, pick_lang(accept_language)))
     return generic
 
 
@@ -103,7 +104,8 @@ def _mask_email(email: str) -> str:
 
 @router.post("/change-password/request-otp", response_model=OtpSentOut,
              summary="Email a 6-digit code to change my password")
-def request_password_otp(user: CurrentUser, db: DB, bg: BackgroundTasks):
+def request_password_otp(user: CurrentUser, db: DB, bg: BackgroundTasks,
+                         accept_language: str | None = Header(default=None)):
     now = utcnow()
     if user.password_otp_sent_at:
         waited = (now - user.password_otp_sent_at).total_seconds()
@@ -118,16 +120,8 @@ def request_password_otp(user: CurrentUser, db: DB, bg: BackgroundTasks):
     user.password_otp_sent_at = now
     user.password_otp_attempts = 0
     db.commit()
-    bg.add_task(
-        send_email,
-        user.email,
-        "MOODS - Your password change code",
-        f"Hi {user.full_name},\n\n"
-        f"Your MOODS password change code is: {code}\n"
-        f"It is valid for {OTP_TTL_MINUTES} minutes.\n\n"
-        "If you did not ask to change your password, ignore this email "
-        "and your password stays as it is.\n",
-    )
+    bg.add_task(send_email, user.email, *password_otp(
+        user.full_name, code, OTP_TTL_MINUTES, pick_lang(accept_language)))
     return OtpSentOut(
         message="A 6-digit code was sent to your account email",
         email_hint=_mask_email(user.email),

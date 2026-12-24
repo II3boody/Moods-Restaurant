@@ -10,8 +10,8 @@
     background:
         radial-gradient(circle at 14% 18%, rgba(251, 176, 77, 0.16), transparent 36%),
         radial-gradient(circle at 86% 82%, rgba(217, 119, 6, 0.1), transparent 38%),
-        #fffaf2;
-    color: #14110f;
+        rgb(var(--cream));
+    color: rgb(var(--ink));
 }
 
 .container {
@@ -92,7 +92,7 @@
 
     h1 {
         margin: 4px 0 0;
-        color: #14110f;
+        color: rgb(var(--ink));
         font-size: clamp(2.15rem, 4.4vw, 3.5rem);
         font-weight: 800;
         line-height: 1.14;
@@ -102,7 +102,7 @@
     p {
         margin: 0;
         max-width: 460px;
-        color: #786c60;
+        color: rgb(var(--muted));
         font-size: clamp(0.98rem, 1.3vw, 1.1rem);
         line-height: 1.85;
     }
@@ -118,7 +118,7 @@
         border: 1px solid rgba(217, 119, 6, 0.35);
         border-radius: 12px;
         background: #fbb04d;
-        color: #14110f;
+        color: rgb(var(--ink));
         font-size: 0.95rem;
         font-weight: 800;
         text-decoration: none;

@@ -24,7 +24,7 @@ type Props = {
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const text = (value: string) => value.trim() || null;
 
-const field = "w-full rounded-xl border border-[#E6DCCD] bg-white px-3 py-2.5 text-sm placeholder:text-[#786C60]";
+const field = "w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm placeholder:text-muted";
 
 export default function ProductForm({ product, categories, onCancel, onDone }: Props) {
     const authed = useAuthed();
@@ -146,16 +146,16 @@ export default function ProductForm({ product, categories, onCancel, onDone }: P
     const currentImage = removeImage ? null : (preview ?? imageSrc(product?.image ?? null));
 
     return (
-        <form onSubmit={submit} className="space-y-6 text-[#14110F]">
+        <form onSubmit={submit} className="space-y-6 text-ink">
             <div>
-                <button type="button" onClick={onCancel} className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-[#786C60] hover:text-[#14110F]">
+                <button type="button" onClick={onCancel} className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-ink">
                     <ArrowLeft size={16} aria-hidden="true" /> All products
                 </button>
                 <h2 className="text-2xl font-extrabold">{product ? `Edit ${product.name}` : "New product"}</h2>
             </div>
 
             <div className="grid gap-6 lg:grid-cols-3">
-                <div className="space-y-5 rounded-2xl border border-[#EEE3D4] bg-white p-6 lg:col-span-2">
+                <div className="space-y-5 rounded-2xl border border-line bg-white p-6 lg:col-span-2">
                     <div className="grid gap-4 sm:grid-cols-2">
                         <label className="block text-sm font-semibold">
                             Name
@@ -201,9 +201,9 @@ export default function ProductForm({ product, categories, onCancel, onDone }: P
                 </div>
 
                 <div className="space-y-6">
-                    <section className="rounded-2xl border border-[#EEE3D4] bg-white p-6">
+                    <section className="rounded-2xl border border-line bg-white p-6">
                         <h3 className="font-extrabold">Image</h3>
-                        <div className="mt-3 grid aspect-[4/3] place-items-center overflow-hidden rounded-xl bg-[#F7EEE0] text-sm text-[#786C60]">
+                        <div className="mt-3 grid aspect-[4/3] place-items-center overflow-hidden rounded-xl bg-cream-2 text-sm text-muted">
                             {currentImage ? (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img src={currentImage} alt="" className="h-full w-full object-cover" />
@@ -229,10 +229,10 @@ export default function ProductForm({ product, categories, onCancel, onDone }: P
                                 </button>
                             )}
                         </div>
-                        <p className="mt-2 text-xs text-[#786C60]">PNG, JPEG or WebP, up to 2 MB.</p>
+                        <p className="mt-2 text-xs text-muted">PNG, JPEG or WebP, up to 2 MB.</p>
                     </section>
 
-                    <section className="space-y-3 rounded-2xl border border-[#EEE3D4] bg-white p-6">
+                    <section className="space-y-3 rounded-2xl border border-line bg-white p-6">
                         <h3 className="font-extrabold">Menu</h3>
                         {(
                             [

@@ -8,10 +8,10 @@
     justify-content: space-between;
     gap: 16px;
     padding: 10px 28px;
-    background: rgb(255 250 242 / 0.88);
+    background: rgb(var(--cream) / 0.88);
     box-shadow: 0 1px 0 rgb(238 227 212 / 0.7), 0 10px 30px rgb(20 17 15 / 0.04);
     backdrop-filter: blur(8px);
-    border-bottom: 1px solid #eee3d4;
+    border-bottom: 1px solid rgb(var(--line));
 }
 
 .pageInfo {
@@ -29,7 +29,7 @@
     }
 
     h1 {
-        color: #14110f;
+        color: rgb(var(--ink));
         font-size: 20px;
         font-weight: 800;
         line-height: 1.2;
@@ -59,11 +59,10 @@
     border: 0;
     border-radius: 999px;
     background: #fbb04d;
-    color: #14110f;
+    color: rgb(var(--ink));
     font-size: 13.5px;
     font-weight: 800;
     text-decoration: none;
-    box-shadow: 0 6px 16px rgb(217 119 6 / 0.25);
     transition: 0.2s ease;
 
     &:hover {
@@ -88,10 +87,10 @@
         width: 40px;
         height: 40px;
         flex-shrink: 0;
-        border: 1px solid #eadfce;
+        border: 1px solid rgb(var(--line));
         border-radius: 999px;
-        background: #fff;
-        color: #14110f;
+        background: rgb(var(--surface));
+        color: rgb(var(--ink));
         cursor: pointer;
     }
 }

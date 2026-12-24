@@ -60,7 +60,7 @@ export default async function HomePage({ params }: HomePageProps) {
       <Offers offers={offers} locale={locale} />
       <AboutPreview />
       <Reviews reviews={latestReviews} locale={locale} />
-      <VisitMOODS about={about} />
+      <VisitMOODS about={about} hasReviews={latestReviews.length > 0} />
     </main>
   );
 }

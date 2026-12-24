@@ -1,0 +1,111 @@
+.card {
+    border: 1px solid rgb(var(--line));
+    border-radius: 20px;
+    background: rgb(var(--cream));
+    padding: 20px;
+    box-shadow: 0 1px 2px rgb(20 17 15 / 0.04);
+}
+
+@keyframes riseIn {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Cards and list rows rise in, staggered by inline animation-delay. */
+.rise {
+    animation: riseIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Tab panels and expanded order details fade/slide in. */
+.expand {
+    animation: riseIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 28px;
+    background:
+        radial-gradient(420px 220px at 85% -40px, rgb(251 176 77 / 0.35), transparent 70%),
+        linear-gradient(135deg, #1d1915, #14110f 60%);
+    color: #fff;
+    animation: riseIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.stat {
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 16px;
+    background: rgb(255 255 255 / 0.06);
+    padding: 14px 16px;
+    animation: riseIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+.tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 0 18px;
+    flex-shrink: 0;
+    border: 1px solid rgb(var(--line));
+    border-radius: 999px;
+    background: rgb(var(--cream));
+    color: #6b6258;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.2s ease;
+
+    &:hover {
+        border-color: #fbb04d;
+        color: rgb(var(--ink));
+        transform: translateY(-1px);
+    }
+}
+
+.tabActive {
+    border-color: transparent;
+    background: linear-gradient(135deg, #fbb04d, #d97706);
+    color: rgb(var(--ink));
+    box-shadow: 0 4px 14px -4px rgb(217 119 6 / 0.45);
+}
+
+.progressSegment {
+    height: 6px;
+    flex: 1;
+    border-radius: 999px;
+    background: rgb(var(--line));
+    transition: background 0.4s ease;
+}
+
+.progressDone {
+    background: linear-gradient(90deg, #fbb04d, #d97706);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rise,
+    .expand,
+    .hero,
+    .stat {
+        animation: none;
+    }
+}

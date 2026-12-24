@@ -21,7 +21,7 @@ export default function WhyChooseMOODS({ locale }: WhyChooseMOODSProps) {
     const isArabic = locale === "ar";
 
     const { sectionRef, isVisible } = useScrollReveal({
-        once: true,
+        once: false,
         threshold: 0.12,
     });
     const revealClass = isVisible ? styles.visible : "";

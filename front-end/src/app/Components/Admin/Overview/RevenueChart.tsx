@@ -17,7 +17,7 @@ export default function RevenueChart({ days, formatters }: RevenueChartProps) {
     return (
         <section className={`${OVERVIEW_CARD_CLASS} xl:col-span-2`}>
             <h3 className="font-extrabold">{t("last7DaysTitle")}</h3>
-            <p className="text-sm text-[#786C60]">{t("last7DaysSubtitle")}</p>
+            <p className="text-sm text-muted">{t("last7DaysSubtitle")}</p>
 
             <ul className="mt-5 flex h-52 items-end gap-2">
                 {days.map((day) => (
@@ -33,12 +33,12 @@ export default function RevenueChart({ days, formatters }: RevenueChartProps) {
                             {formatNumber(Math.round(day.revenue))}
                         </span>
                         <span
-                            className="w-full rounded-t-md bg-[#FBB04D]"
+                            className="w-full rounded-t-md bg-flame"
                             style={{
                                 height: `${(day.revenue / peak) * 70}%`,
                             }}
                         />
-                        <span className="text-[#786C60]">
+                        <span className="text-muted">
                             {weekday(day.date)}
                         </span>
                     </li>

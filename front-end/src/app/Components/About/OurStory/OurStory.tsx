@@ -16,7 +16,7 @@ export default function OurStory({ about, locale }: OurStoryProps) {
     const isArabic = locale === "ar";
 
     const { sectionRef, isVisible } = useScrollReveal({
-        once: true,
+        once: false,
         threshold: 0.14,
     });
     const revealClass = isVisible ? styles.visible : "";
