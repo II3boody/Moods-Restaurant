@@ -1,8 +1,10 @@
 """Contact, Festivals, About, Home"""
 import json
 from datetime import date
+from pathlib import Path
 
 from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Query
+from fastapi.responses import FileResponse
 from sqlalchemy import func, select
 
 from app.core.deps import DB, AdminUser
@@ -19,6 +21,7 @@ contact_router = APIRouter(prefix="/contact", tags=["Contact"])
 festivals_router = APIRouter(prefix="/festivals", tags=["Festivals"])
 about_router = APIRouter(prefix="/about", tags=["About"])
 home_router = APIRouter(prefix="/home", tags=["Home"])
+HERO_IMAGE_PATH = Path(__file__).resolve().parents[1] / "assets" / "hero.jpg"
 
 
 # ---------------- Contact ----------------
@@ -147,6 +150,13 @@ def update_about(data: AboutContent, db: DB, _: AdminUser):
 
 
 # ---------------- Home ----------------
+@home_router.get("/hero-image", response_class=FileResponse, summary="Homepage hero image")
+def home_hero_image():
+    if not HERO_IMAGE_PATH.is_file():
+        raise HTTPException(503, "Homepage hero image is unavailable")
+    return FileResponse(HERO_IMAGE_PATH, media_type="image/jpeg")
+
+
 @home_router.get("", response_model=HomeOut, summary="Everything the home page needs in ONE request")
 def home(db: DB):
     today = date.today()

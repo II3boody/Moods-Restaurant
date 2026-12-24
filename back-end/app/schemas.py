@@ -472,6 +472,7 @@ class AboutContent(BaseModel):
 
 
 class HomeOut(BaseModel):
+    hero_image: str = "/api/v1/home/hero-image"
     categories: list[CategoryOut]
     popular_products: list[ProductOut]
     recommended_products: list[ProductOut]
@@ -481,6 +482,7 @@ class HomeOut(BaseModel):
     latest_reviews: list[ReviewOut]
     about: AboutContent
     model_config = ConfigDict(json_schema_extra={"examples": [{
+        "hero_image": "/api/v1/home/hero-image",
         "categories": [{"id": 1, "name": "Sandwiches", "name_ar": "ساندويتشات",
                         "description": "Freshly grilled sandwiches", "description_ar": "ساندويتشات مشوية طازجة",
                         "image": None, "sort_order": 0, "is_active": True, "show_on_home": True, "parent_id": None}],

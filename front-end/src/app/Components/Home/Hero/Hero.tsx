@@ -2,21 +2,30 @@
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
+import { imageSrc } from "@/services/products";
 
-export default function Hero() {
+type HeroProps = {
+    image: string | null;
+};
+
+export default function Hero({ image }: HeroProps) {
     const t = useTranslations("Hero");
+    const backgroundImage = imageSrc(image);
 
     return (
         <section className="relative isolate overflow-hidden bg-ink text-white">
             {/* Background Image */}
-            <Image
-                src="/images/HERO.jpg"
-                alt="Moods Restaurant Food"
-                fill
-                priority
-                sizes="100vw"
-                className="-z-20 object-cover"
-            />
+            {backgroundImage && (
+                <Image
+                    src={backgroundImage}
+                    alt="Moods Restaurant Food"
+                    fill
+                    priority
+                    sizes="100vw"
+                    unoptimized
+                    className="-z-20 object-cover"
+                />
+            )}
 
             {/* Dark Overlay */}
             <div className="absolute inset-0 -z-10 bg-black/65" />

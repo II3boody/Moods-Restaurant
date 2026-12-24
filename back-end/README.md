@@ -24,7 +24,7 @@ uvicorn app.main:app --reload
 ## الصفحات ← الـ Endpoints (كلهم تحت `/api/v1`)
 | صفحة الفرونت | Endpoints |
 |---|---|
-| Home | `GET /home` (popular + categories + festivals + reviews + about في request واحد) |
+| Home | `GET /home` (يرجع `hero_image` مع بيانات الصفحة الرئيسية)، `GET /home/hero-image` (صورة الـHero) |
 | Products / Menu | `GET /categories`, `GET /products?category_id=&search=&popular=&page=`, `GET /products/{id}` |
 | Login | `POST /auth/login` (form: username=email, password) ← `access_token` + `refresh_token` |
 | Register | `POST /auth/register` |

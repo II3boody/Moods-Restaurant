@@ -76,6 +76,7 @@ export type AboutData = {
 };
 
 export type HomeData = {
+    hero_image: string;
     categories: Category[];
     popular_products: Product[];
     recommended_products: Product[];

@@ -28,11 +28,13 @@ export default async function HomePage({ params }: HomePageProps) {
   let popularProducts: Product[] = [];
   let offers: Bundle[] = [];
   let latestReviews: Review[] = [];
+  let heroImage: string | null = null;
   let about: AboutData | null = null;
 
   try {
     const homeData = await getHomeData();
 
+    heroImage = homeData.hero_image;
     categories = homeData.categories
       .filter((category) => category.is_active && category.show_on_home)
       .sort((a, b) => a.sort_order - b.sort_order);
@@ -54,7 +56,7 @@ export default async function HomePage({ params }: HomePageProps) {
 
   return (
     <main>
-      <Hero />
+      <Hero image={heroImage} />
       <Categories categories={categories} locale={locale} />
       <PopularProducts products={popularProducts} locale={locale} />
       <Offers offers={offers} locale={locale} />

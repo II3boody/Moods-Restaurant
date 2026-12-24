@@ -77,6 +77,14 @@ def test_full_flow():
 
 
 
+def test_home_hero_image_is_served_by_api():
+    with TestClient(app) as c:
+        response = c.get("/api/v1/home/hero-image")
+        assert response.status_code == 200
+        assert response.headers["content-type"].startswith("image/jpeg")
+        assert response.content[:3] == b"\xff\xd8\xff"
+
+
 def test_bilingual_content():
     with TestClient(app) as c:
         sa = login(c, "superadmin@moods.com", "ChangeMe123!")
