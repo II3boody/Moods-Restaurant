@@ -4,11 +4,13 @@
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { MapPin, Phone, Clock } from "lucide-react";
+import { MapPin, Phone, Clock, Mail } from "lucide-react";
 import { FaFacebookF, FaInstagram } from "react-icons/fa6";
 
 export default function Footer() {
     const t = useTranslations("Footer");
+    const address = "23 July Street, Behind the Police Club, Qena City, Qena Governorate, Egypt";
+    const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 
     return (
         <footer className="bg-ink text-white/70">
@@ -67,26 +69,40 @@ export default function Footer() {
                         <ul className="space-y-4 text-sm">
                             <li className="flex items-start gap-3">
                                 <MapPin size={18} className="mt-1 shrink-0 text-flame" />
-                                <span>{t("address")}</span>
+                                <a href={mapUrl} target="_blank" rel="noreferrer" className="transition hover:text-flame">
+                                    {t("address")}
+                                </a>
                             </li>
 
                             <li className="flex items-center gap-3">
                                 <Phone size={18} className="shrink-0 text-flame" />
-                                <span>{t("phone")}</span>
+                                <a href="tel:+201050108006" className="transition hover:text-flame">
+                                    {t("phone")}
+                                </a>
+                            </li>
+
+                            <li className="flex items-center gap-3">
+                                <Mail size={18} className="shrink-0 text-flame" />
+                                <a href={`mailto:${t("email")}`} className="break-all transition hover:text-flame">
+                                    {t("email")}
+                                </a>
                             </li>
                         </ul>
                     </div>
 
                     {/* Opening Hours */}
                     <div>
-                        <h3 className="mb-5 text-lg font-bold text-white">
+                        <Link href="/hours" className="mb-5 inline-block text-lg font-bold text-white transition hover:text-flame">
                             {t("openingHours")}
-                        </h3>
+                        </Link>
 
-                        <div className="flex items-start gap-3 text-sm">
+                        <Link href="/hours" className="flex items-start gap-3 text-sm transition hover:text-flame">
                             <Clock size={18} className="mt-1 shrink-0 text-flame" />
-                            <p className="leading-7">{t("hours")}</p>
-                        </div>
+                            <span className="leading-7">
+                                {t("hours")}
+                                <span className="mt-2 block text-flame">{t("viewHours")}</span>
+                            </span>
+                        </Link>
                     </div>
 
                 </div>
