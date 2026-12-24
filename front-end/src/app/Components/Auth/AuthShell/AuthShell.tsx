@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import type { LucideIcon } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -46,7 +47,13 @@ export default function AuthShell({ type, benefits, children }: AuthShellProps) 
                 </section>
 
                 <aside className={styles.brandSide}>
-                    <span className={styles.brand} dir="ltr">MOODS.</span>
+                    <Image
+                        src="/logo-white.png"
+                        alt="MOODS"
+                        width={128}
+                        height={128}
+                        className={styles.brand}
+                    />
                     <h2>
                         {t("panelTitle")} <span>{t("panelHighlight")}</span>
                     </h2>

@@ -26,14 +26,10 @@
 }
 
 .logoMark {
-    display: grid;
-    place-items: center;
     width: 40px;
     height: 40px;
     flex-shrink: 0;
-    border-radius: 12px;
-    background: #fbb04d;
-    color: rgb(var(--ink));
+    object-fit: contain;
 }
 
 .logoText {

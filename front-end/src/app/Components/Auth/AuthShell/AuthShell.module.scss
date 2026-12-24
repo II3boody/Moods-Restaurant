@@ -132,11 +132,14 @@
 }
 
 .brand {
+    display: block;
+    width: clamp(104px, 13vw, 128px);
+    height: auto;
     align-self: flex-start;
-    font-size: clamp(2.6rem, 5vw, 3.6rem);
-    font-weight: 900;
-    line-height: 1;
-    letter-spacing: -0.03em;
+    padding: 8px;
+    border-radius: 18px;
+    background: #14110f;
+    object-fit: contain;
 }
 
 .page[dir="rtl"] .brandSide {
@@ -215,7 +218,6 @@
         }
     }
 
-    .brand,
     .brandSide h2 span {
         color: rgb(var(--flame));
     }

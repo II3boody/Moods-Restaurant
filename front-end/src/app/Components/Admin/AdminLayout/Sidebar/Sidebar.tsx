@@ -2,7 +2,6 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import {
-    Flame,
     LayoutDashboard,
     ShoppingBag,
     Package,
@@ -14,6 +13,7 @@ import {
     Settings,
     LogOut,
 } from "lucide-react";
+import Image from "next/image";
 
 import useAuth from "@/context/Auth/useAuth";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
@@ -71,9 +71,14 @@ export default function Sidebar({ open, counts, onNavigate }: SidebarProps) {
             dir={isArabic ? "rtl" : "ltr"}
         >
             <div className={styles.logo}>
-                <span className={styles.logoMark}>
-                    <Flame size={20} />
-                </span>
+                <Image
+                    src="/logo-white.png"
+                    alt=""
+                    aria-hidden="true"
+                    width={40}
+                    height={40}
+                    className={styles.logoMark}
+                />
                 <span className={styles.logoText}>
                     <strong>MOODS</strong>
                     <small>{t("panelSubtitle")}</small>
