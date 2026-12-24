@@ -2,7 +2,9 @@
 
 A bilingual restaurant ordering platform with a customer storefront, account dashboard, and administration portal.
 
-**Live demo:** [moods-restaurant.vercel.app](https://moods-restaurant.vercel.app)
+- **API service:** [moods-restaurant.vercel.app](https://moods-restaurant.vercel.app)
+- **API documentation:** [Swagger UI](https://moods-restaurant.vercel.app/docs)
+- **Web storefront:** Not deployed yet.
 
 ## Overview
 
@@ -132,6 +134,8 @@ A typical deployment uses:
 
 3. **PostgreSQL** for production data. Set the backend `DATABASE_URL` to the provider's connection string.
 4. Configure `NEXT_PUBLIC_API_URL` in Vercel to the public API URL ending in `/api/v1`. Configure the backend `CORS_ORIGINS` and `FRONTEND_URL` with the deployed Vercel URL.
+
+The current Vercel URL serves the API only. Create a separate Vercel project for the `front-end` directory to publish the web storefront.
 
 Set `SECRET_KEY` and the initial super-admin values through the hosting provider's environment settings. Do not commit `.env`, `.env.local`, passwords, database URLs, or other secrets to GitHub. See [`back-end/.env.example`](./back-end/.env.example) for the backend configuration options.
 
