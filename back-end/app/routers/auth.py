@@ -66,9 +66,10 @@ def forgot_password(data: ForgotPasswordIn, db: DB, bg: BackgroundTasks,
         user_id=user.id, token_hash=hashed,
         expires_at=utcnow() + timedelta(minutes=settings.RESET_TOKEN_EXPIRE_MINUTES)))
     db.commit()
-    link = f"{settings.FRONTEND_URL}/reset-password?token={raw}"
+    lang = pick_lang(accept_language)
+    link = f"{settings.FRONTEND_URL.rstrip('/')}/{lang}/reset-password?token={raw}"
     bg.add_task(send_email, user.email, *password_reset(
-        user.full_name, link, settings.RESET_TOKEN_EXPIRE_MINUTES, pick_lang(accept_language)))
+        user.full_name, link, settings.RESET_TOKEN_EXPIRE_MINUTES, lang))
     return generic
 
 

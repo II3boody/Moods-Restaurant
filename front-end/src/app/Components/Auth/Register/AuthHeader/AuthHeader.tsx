@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import styles from "./AuthHeader.module.scss";
 
 type AuthHeaderProps = {
-    type: "login" | "register";
+    type: "login" | "register" | "forgot" | "reset";
 };
 
 export default function AuthHeader({ type }: AuthHeaderProps) {

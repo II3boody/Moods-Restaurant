@@ -8,14 +8,15 @@ import AuthHeader from "../Register/AuthHeader/AuthHeader";
 import styles from "./AuthShell.module.scss";
 
 type AuthShellProps = {
-    type: "login" | "register";
+    type: "login" | "register" | "forgot" | "reset";
     benefits: { icon: LucideIcon; title: string; description: string }[];
     children: ReactNode;
 };
 
 export default function AuthShell({ type, benefits, children }: AuthShellProps) {
     const locale = useLocale();
-    const t = useTranslations(`Auth.${type}`);
+    // صفحتين كلمة السر بيستخدموا نفس اللوحة الجانبية بتاعة تسجيل الدخول
+    const t = useTranslations(type === "register" ? "Auth.register" : "Auth.login");
     const login = useTranslations("Auth.login");
     const register = useTranslations("Auth.register");
 

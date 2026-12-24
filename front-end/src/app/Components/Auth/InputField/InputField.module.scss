@@ -103,3 +103,30 @@
         transition: none;
     }
 }
+
+:global(html[data-theme="dark"]) .inputWrapper {
+    input {
+        &::placeholder {
+            color: #8f8274;
+        }
+
+        &:hover {
+            border-color: #6b5a49;
+        }
+
+        &:focus {
+            border-color: rgb(var(--flame));
+            background: rgb(var(--cream));
+        }
+
+        // المتصفح بيلون الخانة أبيض/أزرق لما يملاها لوحده
+        &:-webkit-autofill {
+            -webkit-text-fill-color: rgb(var(--ink));
+            box-shadow: 0 0 0 100px rgb(var(--cream)) inset;
+        }
+    }
+
+    button {
+        color: rgb(var(--muted));
+    }
+}

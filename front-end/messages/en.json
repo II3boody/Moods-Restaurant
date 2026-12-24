@@ -397,7 +397,8 @@
             "submitting": "Signing In...",
             "errorMessage": "Invalid email or password. Please try again.",
             "noAccount": "Don't have an account?",
-            "createAccount": "Create account"
+            "createAccount": "Create account",
+            "forgotPassword": "Forgot your password?"
         },
         "register": {
             "eyebrow": "JOIN MOODS",
@@ -431,6 +432,32 @@
             "errorMessage": "Registration failed. Please try again.",
             "haveAccount": "Already have an account?",
             "signIn": "Sign in"
+        },
+        "forgot": {
+            "title": "Forgot your password?",
+            "description": "Enter your email and we'll send you a link to choose a new one.",
+            "submit": "Send link",
+            "submitting": "Sending...",
+            "sent": "If this email is registered, a link will arrive within a few minutes. Check your spam folder too.",
+            "errorMessage": "Couldn't send the link. Please try again.",
+            "backToLogin": "Back to sign in"
+        },
+        "reset": {
+            "title": "Choose a new password",
+            "description": "Use at least 8 characters.",
+            "password": "New password",
+            "passwordPlaceholder": "Enter your new password",
+            "confirmPassword": "Confirm password",
+            "confirmPasswordPlaceholder": "Enter it again",
+            "submit": "Save password",
+            "submitting": "Saving...",
+            "done": "Your password has been changed. Sign in with it.",
+            "mismatch": "Passwords don't match.",
+            "tooShort": "Password must be at least 8 characters.",
+            "tooLong": "That password is too long. Make it shorter.",
+            "invalidLink": "This link is invalid or has expired. Request a new one.",
+            "errorMessage": "Something went wrong. Please try again.",
+            "newLink": "Request a new link"
         }
     },
     "Admin": {
@@ -445,8 +472,8 @@
             "superAdmin": "Super Admin",
             "logout": "Logout",
             "switchLanguage": "Switch to Arabic",
-        "openMenu": "Open menu",
-        "closeMenu": "Close menu",
+            "openMenu": "Open menu",
+            "closeMenu": "Close menu",
             "nav": {
                 "overview": "Overview",
                 "orders": "Orders",

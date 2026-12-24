@@ -70,3 +70,13 @@ export async function getCurrentUser(
 
     return response.data;
 }
+
+// Forgot password
+export async function requestPasswordReset(email: string): Promise<void> {
+    await api.post("/auth/forgot-password", { email });
+}
+
+// Reset password
+export async function resetPassword(token: string, newPassword: string): Promise<void> {
+    await api.post("/auth/reset-password", { token, new_password: newPassword });
+}

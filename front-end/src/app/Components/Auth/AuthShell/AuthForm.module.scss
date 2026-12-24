@@ -85,3 +85,62 @@ $ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
         grid-template-columns: 1fr;
     }
 }
+
+.forgotLink,
+.backLink {
+    color: rgb(var(--flame-deep));
+    font-size: 0.88rem;
+    font-weight: 700;
+
+    &:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+}
+
+.forgotLink {
+    align-self: flex-end;
+    margin-top: -10px;
+}
+
+.backLink {
+    align-self: center;
+}
+
+.successMessage {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0;
+    padding: 16px;
+    border: 1px solid rgb(var(--ok) / 0.3);
+    border-radius: 12px;
+    background: rgb(var(--ok) / 0.1);
+    color: rgb(var(--ink));
+    line-height: 1.7;
+
+    svg {
+        flex-shrink: 0;
+        margin-top: 3px;
+        color: rgb(var(--ok));
+    }
+}
+
+/* Dark mode */
+:global(html[data-theme="dark"]) {
+    // --ink بيبقى فاتح في الدارك، والكلام فوق البرتقالي لازم يفضل غامق
+    .submitButton {
+        color: #14110f;
+    }
+
+    .errorMessage {
+        border-color: rgba(248, 113, 113, 0.35);
+        background: rgba(248, 113, 113, 0.12);
+        color: #fca5a5;
+    }
+
+    .forgotLink,
+    .backLink {
+        color: rgb(var(--flame));
+    }
+}

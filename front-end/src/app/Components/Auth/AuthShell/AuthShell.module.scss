@@ -172,3 +172,51 @@
         }
     }
 }
+
+/* Dark mode: ليل المطعم، خلفية غامقة ولمسة برتقالي واحدة */
+:global(html[data-theme="dark"]) {
+    .page {
+        background:
+            radial-gradient(60% 50% at 50% 30%, rgb(var(--flame) / 0.09), transparent 70%),
+            rgb(var(--cream));
+    }
+
+    .card {
+        border: 1px solid rgb(var(--line));
+        // الظل الأصلي من --ink فكان بيطلع توهج فاتح
+        box-shadow: 0 30px 70px -30px rgb(0 0 0 / 0.8);
+    }
+
+    .tabs {
+        border: 1px solid rgb(var(--line));
+        background: rgb(var(--cream));
+
+        a[aria-current="page"] {
+            background: rgb(var(--flame));
+            color: #14110f;
+        }
+    }
+
+    .brandSide {
+        background: linear-gradient(160deg, #3a2a1a, #221a14 75%);
+        color: #fffaf2;
+
+        ul {
+            border-top-color: rgb(var(--flame) / 0.35);
+        }
+
+        li svg {
+            color: rgb(var(--flame));
+        }
+
+        p,
+        li span {
+            color: rgb(255 250 242 / 0.72);
+        }
+    }
+
+    .brand,
+    .brandSide h2 span {
+        color: rgb(var(--flame));
+    }
+}

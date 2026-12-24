@@ -3,6 +3,7 @@
 import type { FormEvent, ChangeEvent } from "react";
 import { useTranslations } from "next-intl";
 import { AlertCircle, Loader2, LogIn } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import InputField from "../../InputField/InputField";
 import styles from "../../AuthShell/AuthForm.module.scss";
 
@@ -60,6 +61,10 @@ export default function LoginForm({
                     />
                 ))}
             </div>
+
+            <Link href="/forgot-password" className={styles.forgotLink}>
+                {t("forgotPassword")}
+            </Link>
 
             {errorMessage && (
                 <p className={styles.errorMessage} role="alert">
